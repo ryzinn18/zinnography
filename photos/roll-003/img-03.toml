@@ -1,0 +1,20 @@
+# Short description for screen readers. Required.
+alt = "A motion-blurred red bridge railing with a bay, an island and distant hills behind it."
+# Shown only in the preview pop-up.
+caption = "Rushing rail"
+# 1 = small, 10 = big.
+weight = 4
+# Favorites are the default view.
+favorite = false
+# Year the photo was taken.
+year = 2026
+# Country.
+country = "U.S.A"
+# City or town.
+city = "San Francisco"
+# Specific place, e.g. a beach or park.
+location = "Golden Gate Bridge"
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Nikon Gold"
+# Film ISO.
+iso = 100

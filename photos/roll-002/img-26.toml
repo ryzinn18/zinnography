@@ -1,0 +1,20 @@
+# Short description for screen readers. Required.
+alt = "A curving road seen through a car windshield, leading toward a lagoon and the ocean."
+# Shown only in the preview pop-up.
+caption = "Coming Down the Hill"
+# 1 = small, 10 = big.
+weight = 4
+# Favorites are the default view.
+favorite = false
+# Year the photo was taken.
+year = 2025
+# Country.
+country = "U.S.A"
+# City or town.
+city = "Carlsbad"
+# Specific place, e.g. a beach or park.
+location = "Agua Hedionda"
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Nikon Gold"
+# Film ISO.
+iso = 100

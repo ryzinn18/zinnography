@@ -1,0 +1,20 @@
+# Short description for screen readers. Required.
+alt = "Smooth rounded stones fill a beach in the foreground with the ocean and horizon behind."
+# Shown only in the preview pop-up.
+caption = "Stone field"
+# 1 = small, 10 = big.
+weight = 3
+# Favorites are the default view.
+favorite = false
+# Year the photo was taken.
+year = 2026
+# Country.
+country = "U.S.A"
+# City or town.
+city = "Santa Barbara"
+# Specific place, e.g. a beach or park.
+location = "El Capitán"
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Nikon Gold"
+# Film ISO.
+iso = 100

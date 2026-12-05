@@ -1,0 +1,20 @@
+# Short description for screen readers. Required.
+alt = "Twisted bleached driftwood rises over a stony beach with sparkling surf behind."
+# Shown only in the preview pop-up.
+caption = "Driftwood reach"
+# 1 = small, 10 = big.
+weight = 6
+# Favorites are the default view.
+favorite = false
+# Year the photo was taken.
+year = 2026
+# Country.
+country = "U.S.A"
+# City or town.
+city = "Santa Barbara"
+# Specific place, e.g. a beach or park.
+location = "El Capitán"
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Nikon Gold"
+# Film ISO.
+iso = 100

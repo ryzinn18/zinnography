@@ -1,0 +1,20 @@
+# Short description for screen readers. Required.
+alt = "Layered rock formations and tide pools on a beach below a dark bluff in hazy light."
+# Shown only in the preview pop-up.
+caption = "Low tide ledges"
+# 1 = small, 10 = big.
+weight = 5
+# Favorites are the default view.
+favorite = false
+# Year the photo was taken.
+year = 2026
+# Country.
+country = "U.S.A"
+# City or town.
+city = "Santa Barbara"
+# Specific place, e.g. a beach or park.
+location = "Gaviota"
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Nikon Gold"
+# Film ISO.
+iso = 100

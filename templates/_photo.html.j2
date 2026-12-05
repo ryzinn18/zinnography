@@ -1,0 +1,15 @@
+{% macro photo_figure(p, page) %}
+<figure
+  id="p-{{ p.id }}"
+  data-id="{{ p.id }}"
+  data-weight="{{ p.meta.weight }}"
+  data-favorite="{{ 'true' if p.meta.favorite else 'false' }}"
+  {% for f in page.filter_fields %}{% set v = p.filter_value(f) %}{% if v is not none %} data-f-{{ f }}="{{ v }}"{% endif %}{% endfor %}
+  {% if not p.meta.favorite %}hidden{% endif %}>
+  <div class="frame" style="--ar: {{ p.width }} / {{ p.height }}">
+    <img data-src="{{ p.src }}" data-srcset="{{ p.srcset }}" alt="{{ p.meta.alt }}" width="{{ p.width }}" height="{{ p.height }}" decoding="async">
+  </div>
+  <figcaption>{{ p.meta.caption }}</figcaption>
+  <p class="meta">{{ p.meta_line }}</p>
+</figure>
+{% endmacro %}

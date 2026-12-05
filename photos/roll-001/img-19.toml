@@ -1,0 +1,20 @@
+# Short description for screen readers. Required.
+alt = "Four men sit around a patio table among palms and plants with the ocean in the distance."
+# Shown only in the preview pop-up.
+caption = "Breakfast on the patio"
+# 1 = small, 10 = big.
+weight = 4
+# Favorites are the default view.
+favorite = false
+# Year the photo was taken.
+year = 2025
+# Country.
+country = "U.S.A"
+# City or town.
+city = "Encinitas"
+# Specific place, e.g. a beach or park.
+location = "Cardiff"
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Nikon Gold"
+# Film ISO.
+iso = 100

@@ -1,0 +1,20 @@
+# Short description for screen readers. Required.
+alt = "A wooded valley of homes and palm trees with a hill rising from low fog beyond."
+# Shown only in the preview pop-up.
+caption = "Fog Over the Valley"
+# 1 = small, 10 = big.
+weight = 6
+# Favorites are the default view.
+favorite = true
+# Year the photo was taken.
+year = 2025
+# Country.
+country = "U.S.A"
+# City or town.
+city = "Santa Barbara"
+# Specific place, e.g. a beach or park.
+location = "Zinn's Zenn Abode"
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Nikon Gold"
+# Film ISO.
+iso = 100

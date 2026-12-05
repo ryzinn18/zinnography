@@ -1,0 +1,19 @@
+<div class="filters">
+  <button class="filters-toggle" type="button" aria-expanded="false" aria-controls="filters-panel">
+    Filters <span class="filters-count" hidden></span>
+  </button>
+  <form class="filters-panel" id="filters-panel" autocomplete="off" hidden>
+    <label class="filter-favorite">
+      <input type="checkbox" name="favorite" checked> Favorites
+    </label>
+    {% for group in page.filter_groups %}
+    <details class="filter-group">
+      <summary>{{ group.label }} <span class="filter-group-count" hidden></span></summary>
+      {% for option in group.options %}
+      <label><input type="checkbox" name="{{ group.field }}" value="{{ option.value }}"> {{ option.label }}</label>
+      {% endfor %}
+    </details>
+    {% endfor %}
+    <button class="filters-reset" type="reset">Reset</button>
+  </form>
+</div>

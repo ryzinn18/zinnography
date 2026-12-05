@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{{ page.title }}</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="fonts/knewave.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ asset_url('style.css') }}">
+</head>
+<body>
+  <header class="banner">
+    <img src="{{ page.banner.src }}" alt="" fetchpriority="high" decoding="async">
+    <h1>
+      <span class="sr-only">Zinnography</span>
+      {% include "_logo.html.j2" %}
+    </h1>
+  </header>
+
+  {% include "_filters.html.j2" %}
+
+  <main class="feed" id="feed">
+    {% from "_photo.html.j2" import photo_figure %}
+    {% for photo in page.photos %}{{ photo_figure(photo, page) }}{% endfor %}
+  </main>
+  <p class="feed-empty" hidden>No photos match these filters.</p>
+
+  <dialog class="preview" aria-label="Photo preview">
+    <img alt="">
+    <p class="caption"></p>
+    <p class="meta"></p>
+  </dialog>
+
+  <noscript><p class="noscript">This page needs JavaScript to show the photos.</p></noscript>
+  <script type="module" src="{{ asset_url('app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Short description for screen readers. Required.
+alt = "An orange vintage muscle car with black stripes parked near a bridge and the ocean."
+# Shown only in the preview pop-up.
+caption = "Orange by the Sea"
+# 1 = small, 10 = big.
+weight = 8
+# Favorites are the default view.
+favorite = true
+# Year the photo was taken.
+year = 2025
+# Country.
+country = "U.S.A"
+# City or town.
+city = "Carlsbad"
+# Specific place, e.g. a beach or park.
+location = "Agua Hedionda"
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Nikon Gold"
+# Film ISO.
+iso = 100

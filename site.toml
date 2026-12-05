@@ -1,0 +1,16 @@
+title = "Zinnography"       # used for <title>
+banner = "002-16"           # the ID of the photo to use as the banner
+
+# Filter menu dropdowns, top to bottom. "Favorites" is always shown first and isn't listed here.
+filters = [
+  { field = "country", label = "Country" },
+  { field = "city", label = "City" },
+  { field = "location", label = "Location" },
+  { field = "year", label = "Year" },
+  { field = "roll", label = "Roll" },
+  { field = "film", label = "Film" },
+  { field = "iso", label = "ISO" },
+]
+
+[feed]
+order = "oldest_first"      # oldest_first | newest_first

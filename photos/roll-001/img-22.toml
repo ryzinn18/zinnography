@@ -1,0 +1,20 @@
+# Short description for screen readers. Required.
+alt = "A woman leans on a white SUV parked on a green clifftop above the ocean."
+# Shown only in the preview pop-up.
+caption = "Edge of the meadow"
+# 1 = small, 10 = big.
+weight = 10
+# Favorites are the default view.
+favorite = true
+# Year the photo was taken.
+year = 2025
+# Country.
+country = "U.S.A"
+# City or town.
+city = "Malibu"
+# Specific place, e.g. a beach or park.
+location = ""
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Nikon Gold"
+# Film ISO.
+iso = 100

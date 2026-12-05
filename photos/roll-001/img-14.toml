@@ -1,0 +1,20 @@
+# Short description for screen readers. Required.
+alt = "A surfer in a wetsuit walks out of the shallow surf carrying a white board."
+# Shown only in the preview pop-up.
+caption = "Out of the water"
+# 1 = small, 10 = big.
+weight = 5
+# Favorites are the default view.
+favorite = false
+# Year the photo was taken.
+year = 2025
+# Country.
+country = "U.S.A"
+# City or town.
+city = "Encinitas"
+# Specific place, e.g. a beach or park.
+location = "Swamis"
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Nikon Gold"
+# Film ISO.
+iso = 100
