@@ -115,7 +115,7 @@ body {
   --u: calc(var(--z-h) / 140); /* one drawing unit */
   --z-w: calc(var(--u) * 100); /* Z width */
   --z-gap: -0.2em;
-  --clear: 0.05em;
+  --clear: -0.05em; /* negative tucks the line up under the letters; descenders still clear it */
   position: relative;
   white-space: nowrap;
   margin-left: calc(var(--z-w) + var(--z-gap)); /* makes room so the whole logo centers */
