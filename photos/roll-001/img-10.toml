@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A wooden deck and building corner overlook a long beach with breaking waves on a pale day."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Swamis lookout"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

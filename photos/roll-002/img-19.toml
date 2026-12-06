@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A full moon rises over dark wooded hills in a pink twilight sky, framed by a tree."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Moonrise"
+caption = ""
 # 1 = small, 10 = big.
 weight = 7
 # Favorites are the default view.

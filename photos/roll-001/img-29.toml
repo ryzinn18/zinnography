@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Silhouetted palm trees and a fence frame the ocean under a golden sunset glow."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Last light at the break"
+caption = ""
 # 1 = small, 10 = big.
 weight = 10
 # Favorites are the default view.

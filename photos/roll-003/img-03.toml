@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A motion-blurred red bridge railing with a bay, an island and distant hills behind it."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Rushing rail"
+caption = ""
 # 1 = small, 10 = big.
 weight = 4
 # Favorites are the default view.

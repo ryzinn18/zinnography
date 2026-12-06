@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A rusted steel trestle bridge spans a valley beside a pale rocky cliff, mountains behind."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Rust trestle"
+caption = ""
 # 1 = small, 10 = big.
 weight = 7
 # Favorites are the default view.

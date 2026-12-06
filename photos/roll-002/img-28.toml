@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "An orange vintage muscle car with black stripes parked near a bridge and the ocean."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Orange by the Sea"
+caption = ""
 # 1 = small, 10 = big.
 weight = 8
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A lone surfer paddles beyond a line of breaking whitewater under an overcast sky."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Past the whitewater"
+caption = ""
 # 1 = small, 10 = big.
 weight = 3
 # Favorites are the default view.

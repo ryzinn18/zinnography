@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A long wooden pier lined with perched seabirds stretches over waves breaking on the sand."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Pier of pelicans"
+caption = ""
 # 1 = small, 10 = big.
 weight = 9
 # Favorites are the default view.

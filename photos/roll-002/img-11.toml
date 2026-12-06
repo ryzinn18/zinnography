@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A person poses by a tree next to a white SUV with an open door on a mountain dirt road."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Roadside Stop"
+caption = ""
 # 1 = small, 10 = big.
 weight = 5
 # Favorites are the default view.

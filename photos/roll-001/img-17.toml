@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A cracked street runs downhill toward the ocean, lined by power poles and wind-bent palms."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Windy Christmas Eve in Cardiff"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

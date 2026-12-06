@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Looking up beneath a wooden pier at weathered pilings and beams over wet sand and surf."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Under the pier"
+caption = ""
 # 1 = small, 10 = big.
 weight = 7
 # Favorites are the default view.

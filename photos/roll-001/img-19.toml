@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Four men sit around a patio table among palms and plants with the ocean in the distance."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Breakfast on the patio"
+caption = ""
 # 1 = small, 10 = big.
 weight = 4
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A thick bank of fog fills a valley above dark treetops, with a spire poking through."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Fog over Monestary"
+caption = ""
 # 1 = small, 10 = big.
 weight = 10
 # Favorites are the default view.

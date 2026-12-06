@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A woman stands silhouetted on a boulder, looking out over a sea of clouds at dusk."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Edge of the World"
+caption = ""
 # 1 = small, 10 = big.
 weight = 7
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Red eroded cliffs covered in scrub fall steeply toward a long sandy beach."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Eroded bluffs"
+caption = ""
 # 1 = small, 10 = big.
 weight = 5
 # Favorites are the default view.

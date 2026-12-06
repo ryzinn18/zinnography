@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Railroad tracks and a coastal road run beside the ocean as a flock of birds flies overhead."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Rails along the coast"
+caption = ""
 # 1 = small, 10 = big.
 weight = 4
 # Favorites are the default view.

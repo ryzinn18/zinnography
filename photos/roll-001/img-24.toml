@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A blazing orange and red sunset sky over a dark ridge and a silhouetted tree."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Sunrise from the SB house"
+caption = ""
 # 1 = small, 10 = big.
 weight = 7
 # Favorites are the default view.

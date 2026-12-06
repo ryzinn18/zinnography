@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "An SUV with its door open is parked above a beach where surfers ride waves in hazy light."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Open door, open sea"
+caption = ""
 # 1 = small, 10 = big.
 weight = 5
 # Favorites are the default view.

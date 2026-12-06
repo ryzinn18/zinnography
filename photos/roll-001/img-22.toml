@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A woman leans on a white SUV parked on a green clifftop above the ocean."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Edge of the meadow"
+caption = ""
 # 1 = small, 10 = big.
 weight = 10
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Cars driving across a red suspension bridge, with a double-exposed city skyline faintly over the right side."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Crossing, twice over"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

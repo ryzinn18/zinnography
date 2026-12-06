@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "The carpeted deck of a fishing boat with rods, looking out over calm water."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Out on the Boat"
+caption = ""
 # 1 = small, 10 = big.
 weight = 4
 # Favorites are the default view.

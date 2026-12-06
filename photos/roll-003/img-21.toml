@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A dim room with a chair and a cat in silhouette, an open green door to a sunlit view."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Cat at the threshold"
+caption = ""
 # 1 = small, 10 = big.
 weight = 8
 # Favorites are the default view.

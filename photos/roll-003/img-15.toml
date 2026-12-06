@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A beach covered in smooth rounded stones running down to gentle surf."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Stones to sea"
+caption = ""
 # 1 = small, 10 = big.
 weight = 4
 # Favorites are the default view.

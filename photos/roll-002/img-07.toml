@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Dark mountain ridges with hazy light spilling toward a flat coast and distant islands."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Ridges to the Sea"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A surfer stands on the beach with his board as another surfer rides a small wave."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Watching the wave"
+caption = ""
 # 1 = small, 10 = big.
 weight = 7
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A gray-haired man in sunglasses looks out over a blue harbor lined with palm trees."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Harbor View"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

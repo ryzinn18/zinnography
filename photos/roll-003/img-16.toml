@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Smooth rounded stones fill a beach in the foreground with the ocean and horizon behind."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Stone field"
+caption = ""
 # 1 = small, 10 = big.
 weight = 3
 # Favorites are the default view.

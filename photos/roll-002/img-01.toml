@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A wooded valley of homes and palm trees with a hill rising from low fog beyond."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Fog Over the Valley"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

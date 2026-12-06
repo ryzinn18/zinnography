@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A person in a red jacket stands on a grassy ridge above layered golden mountains."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "On the Ridge"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A green wave curls and breaks near a rocky beach, with pale cliffs along the far shore."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Glass wave"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

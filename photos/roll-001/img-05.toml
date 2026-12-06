@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "The ocean and rocky shore seen past an open car hatch, with a public coastal access sign."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Public coastal access"
+caption = ""
 # 1 = small, 10 = big.
 weight = 5
 # Favorites are the default view.

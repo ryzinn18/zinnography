@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Weathered pier posts and a wooden crossbeam over mossy rocks and sand below a cliff."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Beams and bluffs"
+caption = ""
 # 1 = small, 10 = big.
 weight = 5
 # Favorites are the default view.

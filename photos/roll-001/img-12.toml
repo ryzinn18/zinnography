@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Two surfers in wetsuits carry their boards along the wet sand beside sparkling water."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Boards under arm"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A lake curls through sunlit hills below a mountain range, seen past a dark slope."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Lake in the Hills"
+caption = ""
 # 1 = small, 10 = big.
 weight = 4
 # Favorites are the default view.

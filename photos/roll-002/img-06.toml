@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A winding lake among sunlit rugged hills with mountains fading into haze behind."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Golden Reservoir"
+caption = ""
 # 1 = small, 10 = big.
 weight = 9
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A tall red suspension bridge tower rises above traffic and a walkway, cables framing a blue sky."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Into the tower"
+caption = ""
 # 1 = small, 10 = big.
 weight = 8
 # Favorites are the default view.

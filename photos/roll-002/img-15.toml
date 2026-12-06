@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "The sun sets behind palms across a river, seen from a dock with a covered patio and chair."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Dock at Sundown"
+caption = ""
 # 1 = small, 10 = big.
 weight = 7
 # Favorites are the default view.

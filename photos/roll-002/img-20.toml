@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A full moon in a pink sky above dark hills, with silhouetted yucca plants in front."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Moon and Yuccas"
+caption = ""
 # 1 = small, 10 = big.
 weight = 3
 # Favorites are the default view.

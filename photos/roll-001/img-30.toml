@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Pink and orange clouds fade over dark hills and distant mountains at dusk."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Dusk over the hills"
+caption = ""
 # 1 = small, 10 = big.
 weight = 5
 # Favorites are the default view.

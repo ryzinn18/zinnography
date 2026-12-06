@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A silhouetted person walks between dark rocks toward a glowing sky over a cloud layer."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Walking Into Dusk"
+caption = ""
 # 1 = small, 10 = big.
 weight = 7
 # Favorites are the default view.

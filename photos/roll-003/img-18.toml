@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Twisted bleached driftwood rises over a stony beach with sparkling surf behind."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Driftwood reach"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

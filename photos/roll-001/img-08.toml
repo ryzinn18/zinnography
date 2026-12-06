@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Tall palms and yellow wildflowers line a coastal bluff above the ocean, with a fence in front."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Bluff in bloom"
+caption = ""
 # 1 = small, 10 = big.
 weight = 10
 # Favorites are the default view.

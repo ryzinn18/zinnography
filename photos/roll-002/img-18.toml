@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Spiky yucca plants and green trees below a cloudy sky, with a bell tower on a far hill."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Cloudy Afternoon"
+caption = ""
 # 1 = small, 10 = big.
 weight = 4
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A tiled path leads to the open front door of a white house where an orange cat sits."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Waiting at the door"
+caption = ""
 # 1 = small, 10 = big.
 weight = 4
 # Favorites are the default view.

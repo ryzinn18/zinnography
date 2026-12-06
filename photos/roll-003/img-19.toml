@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Close view of large smooth stones on a beach, with surf blurred in the background."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Smooth and cool"
+caption = ""
 # 1 = small, 10 = big.
 weight = 3
 # Favorites are the default view.

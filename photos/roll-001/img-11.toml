@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Two silhouetted surfers carry boards along the shore against glittering water."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Walking out together"
+caption = ""
 # 1 = small, 10 = big.
 weight = 8
 # Favorites are the default view.

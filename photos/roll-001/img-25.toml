@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Palm trees and a green gazebo stand on a sandy bluff beside a beach and blue ocean."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Palms and the gazebo"
+caption = ""
 # 1 = small, 10 = big.
 weight = 5
 # Favorites are the default view.

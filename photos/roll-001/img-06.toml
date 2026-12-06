@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Palm trees and hillside houses rise behind a patch of ice plant and rocks near the beach."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Palms over the town"
+caption = ""
 # 1 = small, 10 = big.
 weight = 4
 # Favorites are the default view.

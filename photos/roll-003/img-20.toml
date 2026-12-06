@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Goats graze in a green pasture behind a rusty fence, rolling hills in the distance."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Pasture goats"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

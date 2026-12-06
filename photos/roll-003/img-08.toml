@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A dark rocky headland in silhouette beside a glittering sea, a tiny figure on the rocks."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Silver tide"
+caption = ""
 # 1 = small, 10 = big.
 weight = 8
 # Favorites are the default view.

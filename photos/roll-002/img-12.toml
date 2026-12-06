@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A golden sunset under purple clouds over rippling water with silhouetted palms on shore."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "River Burning Gold"
+caption = ""
 # 1 = small, 10 = big.
 weight = 7
 # Favorites are the default view.

@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Three smiling men in sweatshirts stand on a steep street with palms and the ocean behind."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Christmas Eve Boys"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

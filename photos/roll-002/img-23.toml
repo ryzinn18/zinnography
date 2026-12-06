@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Two men relax on a porch with drinks, one in sunglasses, a cat walking behind them."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Porch Afternoon"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

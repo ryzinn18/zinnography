@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A jagged rock on a wide sandy beach with waves and hills behind and a bird in the sky."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Rock on the Shore"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

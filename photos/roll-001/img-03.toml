@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A smiling woman, a man and two blond children lean on a wooden railing under a bright sky."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Family at the rail"
+caption = ""
 # 1 = small, 10 = big.
 weight = 7
 # Favorites are the default view.

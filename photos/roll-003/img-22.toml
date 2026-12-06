@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A large mirror reflects a bright room, houseplants, and a person holding a camera."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Mirror self-portrait"
+caption = ""
 # 1 = small, 10 = big.
 weight = 6
 # Favorites are the default view.

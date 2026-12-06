@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "A woman in a red fleece holds a jar beside a large boulder above a sea of clouds."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Geocaching above the Clouds"
+caption = ""
 # 1 = small, 10 = big.
 weight = 8
 # Favorites are the default view.

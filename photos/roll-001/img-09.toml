@@ -1,7 +1,7 @@
 # Short description for screen readers. Required.
-alt = "Rippled orange clouds glow over the silhouettes of palm trees and rooftops at sunset."
+alt = ""
 # Shown only in the preview pop-up.
-caption = "Sky on fire"
+caption = ""
 # 1 = small, 10 = big.
 weight = 8
 # Favorites are the default view.
