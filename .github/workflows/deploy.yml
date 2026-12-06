@@ -17,10 +17,10 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-      - run: uv sync --locked
       - uses: biomejs/setup-biome@v2 # reads the Biome version from biome.json's $schema
-      - run: make lint
-      - run: uv run zinnography build
+      - run: script/install
+      - run: script/lint
+      - run: script/build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:

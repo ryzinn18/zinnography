@@ -148,7 +148,7 @@ zinnography/
 ├── biome.json
 ├── .editorconfig
 ├── .gitignore                   _site/, .venv/, .cache/, tool caches, .DS_Store
-└── Makefile
+└── script/                      install, format, lint, build, serve (section 17.5)
 ```
 
 ### Fonts
@@ -320,7 +320,7 @@ The three limits are constants at the top of `discover.py` and `build.py`, not s
 ```
 error    photos/roll-003/img-08.toml   weight: must be at most 10 (got 12)
 error    photos/roll-003/img-08.toml   favourite: unknown field (did you mean "favorite"?)
-error    photos/roll-003/img-09.jpg    no sidecar: create photos/roll-003/img-09.toml (try `make scaffold ROLL=roll-003`)
+error    photos/roll-003/img-09.jpg    no sidecar: create photos/roll-003/img-09.toml (try `uv run zinnography scaffold photos/roll-003`)
 warning  photos/roll-004/img-02.jpg    7.8 MB is large for the repo (warn above 5 MB)
 ignored  photos/roll-31                roll folders need exactly 3 digits
 3 errors, 1 warning
@@ -328,7 +328,7 @@ ignored  photos/roll-31                roll folders need exactly 3 digits
 
 ### 5.5 Formatting TOML
 
-There is no TOML linter in `make lint` or CI. The checker is the gate for correctness. For tidy files, the recommended VS Code extension (Even Better TOML, section 17.6) formats them on save.
+There is no TOML linter in `script/lint` or CI. The checker is the gate for correctness. For tidy files, the recommended VS Code extension (Even Better TOML, section 17.6) formats them on save.
 
 ### 5.6 Metadata templating: `scaffold`
 
@@ -1147,10 +1147,10 @@ jobs:
       - uses: astral-sh/setup-uv@v7 # use the current major
         with:
           enable-cache: true
-      - run: uv sync --locked
       - uses: biomejs/setup-biome@v2 # reads the Biome version from biome.json's $schema
-      - run: make lint
-      - run: uv run zinnography build
+      - run: script/install
+      - run: script/lint
+      - run: script/build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
@@ -1178,7 +1178,7 @@ Notes:
 
 - **Check the action versions before writing the file.** The majors above were current at the time of writing. Look at each action's releases page and pin the current major.
 - **No `.nojekyll` is needed.** Deploying an artifact this way skips Jekyll entirely.
-- **`setup-uv` reads `.python-version`** and installs that Python. `uv sync --locked` fails if `uv.lock` is out of date, which is what we want.
+- **`setup-uv` reads `.python-version`** and installs that Python. `script/install` runs `uv sync --locked` in CI, which fails if `uv.lock` is out of date, which is what we want.
 - **Never upload anything except `_site/`.**
 - **No cache in CI.** Each run resizes every photo from scratch (section 7.3). If that gets slow as photos pile up, an `actions/cache` step for `.cache/media` is the fix.
 
@@ -1274,38 +1274,21 @@ If `ruff format` warns that another rule conflicts with it, add that rule to `ig
 - Settings: 2-space indent, line width 100.
 - Set `"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true }`, so Biome skips everything `.gitignore` skips (`_site/`, `.cache/`, `.venv/`). No separate ignore list.
 
-### 17.5 Makefile
+### 17.5 Scripts
 
-```make
-.PHONY: setup fmt lint check build serve scaffold
+The repo follows GitHub's [Scripts to Rule Them All](https://github.com/github/scripts-to-rule-them-all) convention: every routine task is an executable shell script in `script/`, with no file extension, so the commands stay the same whatever tools sit behind them. CI calls the same scripts.
 
-setup:      ## install everything (Biome comes from Homebrew)
-	uv sync
-	@command -v biome >/dev/null || echo "Install Biome: brew install biome"
+| Script           | What it runs                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `script/install` | `uv sync` (`uv sync --locked` when `CI` is set). Installs and updates Python and the dependencies                         |
+| `script/format`  | `uv run ruff format`, `uv run ruff check --fix`, `biome check --write`. Fixes formatting everywhere                       |
+| `script/lint`    | `uv run ruff format --check`, `uv run ruff check`, `uv run mypy`, `biome ci`, `uv run zinnography check`. Changes nothing |
+| `script/build`   | `uv run zinnography build`                                                                                                |
+| `script/serve`   | `uv run zinnography serve`. Builds and previews at `http://localhost:8000/zinnography/`                                   |
 
-fmt:        ## fix formatting everywhere
-	uv run ruff format
-	uv run ruff check --fix
-	biome check --write
-
-lint:       ## check everything, change nothing (CI runs this)
-	uv run ruff format --check
-	uv run ruff check
-	uv run mypy
-	biome ci
-
-check:      ## validate photos + site.toml only
-	uv run zinnography check
-
-build:
-	uv run zinnography build
-
-serve:      ## build and preview at http://localhost:8000/zinnography/
-	uv run zinnography serve
-
-scaffold:   ## make scaffold ROLL=roll-004 ARGS='--film "Kodak Portra 400" --iso 400'
-	uv run zinnography scaffold photos/$(ROLL) $(ARGS)
-```
+- Every script starts with `set -e` and changes to the repo root, so it stops at the first failure and runs from any folder.
+- `script/build` and `script/serve` pass their arguments through: `script/serve --port 8001`, `script/build --out dist`.
+- `script/install` does not install Biome. It only says so when Biome is missing.
 
 ### 17.6 Editor
 
@@ -1339,8 +1322,8 @@ There are no unit tests, on purpose. Don't add `tests/`, pytest, coverage or tes
 
 **Tooling**
 
-- [ ] `make lint` passes with no changes needed.
-- [ ] `make build` passes with **0 errors and 0 warnings** on the photos in `photos/`.
+- [ ] `script/lint` passes with no changes needed.
+- [ ] `script/build` passes with **0 errors and 0 warnings** on the photos in `photos/`.
 - [ ] The Roll filter lists every roll as `Roll NNN`, and every other filter lists exactly the distinct values found in the sidecars.
 - [ ] Building twice in a row gives a byte-identical `_site/index.html`.
 
@@ -1349,7 +1332,7 @@ There are no unit tests, on purpose. Don't add `tests/`, pytest, coverage or tes
 - [ ] A sidecar with `weight = 12`, `weight = "7"`, a missing `alt`, or `favourite = true` fails with a clear one-line message (the last one suggests `favorite`).
 - [ ] A `notes.txt` in a roll folder is ignored without a word. A `roll-31/` folder or an `IMG-08.jpg` file prints one `ignored` line and doesn't change the exit code.
 - [ ] A `banner` ID that matches no photo fails with a clear message.
-- [ ] An image without a sidecar fails and points to `make scaffold`.
+- [ ] An image without a sidecar fails and points to `zinnography scaffold`.
 - [ ] `scaffold` doesn't touch existing sidecars.
 - [ ] A new image dropped in gets a template with comments and any pre-filled flags.
 
@@ -1361,7 +1344,7 @@ There are no unit tests, on purpose. Don't add `tests/`, pytest, coverage or tes
 
 **Serving and URLs**
 
-- [ ] `make serve` works at `http://localhost:8000/zinnography/`. Every asset loads, which proves no URL starts with `/`.
+- [ ] `script/serve` works at `http://localhost:8000/zinnography/`. Every asset loads, which proves no URL starts with `/`.
 
 **Banner and logo**
 

@@ -1,0 +1,8 @@
+#!/bin/sh
+# script/format: fix formatting everywhere.
+set -e
+cd "$(dirname "$0")/.."
+
+uv run ruff format
+uv run ruff check --fix
+biome check --write

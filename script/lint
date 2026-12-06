@@ -1,0 +1,10 @@
+#!/bin/sh
+# script/lint: check code and content, change nothing. CI runs this.
+set -e
+cd "$(dirname "$0")/.."
+
+uv run ruff format --check
+uv run ruff check
+uv run mypy
+biome ci
+uv run zinnography check

@@ -85,7 +85,7 @@ def _discover_roll(folder: Path, roll: int) -> tuple[list[Found], list[Problem]]
                 Problem(
                     Level.ERROR,
                     str(image),
-                    f"no sidecar: create {want} (try `make scaffold ROLL={folder.name}`)",
+                    f"no sidecar: create {want} (try `uv run zinnography scaffold {folder}`)",
                 )
             )
             continue

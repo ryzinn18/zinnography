@@ -1,0 +1,8 @@
+#!/bin/sh
+# script/install: install and update dependencies. uv installs the Python in .python-version.
+set -e
+cd "$(dirname "$0")/.."
+
+# CI must fail on a stale uv.lock instead of quietly updating it.
+uv sync ${CI:+--locked}
+command -v biome >/dev/null || echo "Biome not found: script/format and script/lint need it"
