@@ -29,14 +29,14 @@ def sidecar_text(prefill: dict[str, object]) -> str:
         if spec:
             lines.append(f"# {spec.description}")
         default = None if f.default is dataclasses.MISSING else f.default
-        value = "" if f.name == "alt" else prefill.get(f.name, default)
+        value = prefill.get(f.name, default)
         lines.append(f"{f.name} = {_toml_value(value)}")
     return "\n".join(lines) + "\n"
 
 
 def scaffold(folder: Path, prefill: dict[str, object]) -> int:
     """Write img-NN.toml next to every image in `folder` that has none. Never overwrites."""
-    checked = load_into(PhotoMeta, {"alt": "placeholder", **prefill})
+    checked = load_into(PhotoMeta, prefill)
     if isinstance(checked, list):
         return report([Problem(Level.ERROR, "flags", m) for m in checked])
     if not folder.is_dir():

@@ -191,10 +191,10 @@ photos/
 
 ### 5.2 Sidecar format
 
-TOML, one file per photo. Every field except `alt` is optional.
+TOML, one file per photo. Every field is optional.
 
 ```toml
-alt = "Fog rolling over the pier at dawn"   # required: short description for screen readers
+alt = "Fog rolling over the pier at dawn"   # short description for screen readers; blank is allowed
 caption = "Pier at dawn"                    # shown only in the preview pop-up
 weight = 7                                  # 1 (small) to 10 (big); default 5
 favorite = true                             # favorites are the default view; default false
@@ -232,7 +232,7 @@ from zinnography.fields import rules
 class PhotoMeta:
     """One sidecar file: photos/roll-NNN/img-NN.toml."""
 
-    alt: str = field(metadata=rules("Short description for screen readers. Required.", min_length=1))
+    alt: str = field(default="", metadata=rules("Short description for screen readers."))
     caption: str = field(default="", metadata=rules("Shown only in the preview pop-up."))
     weight: int = field(default=5, metadata=rules("1 = small, 10 = big.", minimum=1, maximum=10))
     favorite: bool = field(default=False, metadata=rules("Favorites are the default view."))
@@ -258,7 +258,7 @@ class PhotoMeta:
 | `city = ""`, `city = "  "`, `iso = ""`, or the key left out | not set (`None`)                                                                                    |
 | `city = "  Lompoc  "`                                       | `"Lompoc"` (strings are stripped)                                                                   |
 | `weight = 12`                                               | **error**: `weight: must be at most 10 (got 12)`                                                    |
-| `alt` missing or blank                                      | **error** (required)                                                                                |
+| `alt` missing or blank                                      | allowed: the photo gets `alt=""`, which screen readers skip                                         |
 | `favourite = true`                                          | **error**: `favourite: unknown field (did you mean "favorite"?)`, using `difflib.get_close_matches` |
 
 **The `Photo` class** combines the sidecar with facts the build works out:
@@ -340,14 +340,14 @@ There is no TOML linter in `script/lint` or CI. The checker is the gate for corr
 - Writes `img-NN.toml` next to every image in that folder that **doesn't already have one**. It never overwrites.
 - Fields come out in dataclass order. Each gets a `#` comment taken from its description.
 - The flags pre-fill fields that are the same for the whole roll (film, ISO, place, year), so they aren't typed 36 times. Flag values are checked with the same rules as sidecars before anything is written.
-- `alt` is written as `alt = ""`. That fails validation on purpose, so a missing description can't slip through to the live site.
+- `alt` is written as `alt = ""`. Blank is allowed, so a new roll builds before its descriptions are written.
 - Unknown optional fields are written as `""` (not set), so every field is visible and ready to fill.
 - Generate the file from `dataclasses.fields(PhotoMeta)`, not from a hard-coded string. A new field then shows up in templates automatically. Write strings as TOML basic strings (`json.dumps(value, ensure_ascii=False)` produces valid ones).
 
 Example output:
 
 ```toml
-# Short description for screen readers. Required.
+# Short description for screen readers.
 alt = ""
 # Shown only in the preview pop-up.
 caption = ""
@@ -388,7 +388,7 @@ That's it. Templates, scaffolding, the filter menu and the URL filters all follo
 - **Roll number:** by default, the highest `roll-NNN` in `photos/` plus one. `--roll-num` picks one (1 to 999); a number already in use is an error.
 - **Order and names:** scans are sorted naturally (`scan2` before `scan10`) and numbered `img-01`, `img-02`, … in that order.
 - **Re-encode:** Pillow, JPEG quality 92, keeping the ICC profile and EXIF. The build resizes from these.
-- **Sidecars:** the same template as `scaffold` (section 5.6), with the flags pre-filled. `alt` is left blank, so the build fails until it is written.
+- **Sidecars:** the same template as `scaffold` (section 5.6), with the flags pre-filled. `alt` is left blank.
 - **Phase 1 reads only.** It checks the flags, the roll number and that every scan opens as an image, then reports every problem at once. If there are any, nothing is written.
 - **Phase 2 writes.** A scan that fails here is reported and skipped; its number stays unused, and the rest of the roll is still staged. The exit code is 1.
 - It never overwrites: the roll folder and every file are created new, or the command fails. It runs no `git` commands.
@@ -1347,7 +1347,7 @@ There are no unit tests, on purpose. Don't add `tests/`, pytest, coverage or tes
 
 **Validation**
 
-- [ ] A sidecar with `weight = 12`, `weight = "7"`, a missing `alt`, or `favourite = true` fails with a clear one-line message (the last one suggests `favorite`).
+- [ ] A sidecar with `weight = 12`, `weight = "7"`, or `favourite = true` fails with a clear one-line message (the last one suggests `favorite`).
 - [ ] A `notes.txt` in a roll folder is ignored without a word. A `roll-31/` folder or an `IMG-08.jpg` file prints one `ignored` line and doesn't change the exit code.
 - [ ] A `banner` ID that matches no photo fails with a clear message.
 - [ ] An image without a sidecar fails and points to `zinnography scaffold`.

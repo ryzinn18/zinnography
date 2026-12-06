@@ -10,9 +10,7 @@ from zinnography.fields import rules
 class PhotoMeta:
     """One sidecar file: photos/roll-NNN/img-NN.toml."""
 
-    alt: str = field(
-        metadata=rules("Short description for screen readers. Required.", min_length=1)
-    )
+    alt: str = field(default="", metadata=rules("Short description for screen readers."))
     caption: str = field(default="", metadata=rules("Shown only in the preview pop-up."))
     weight: int = field(default=5, metadata=rules("1 = small, 10 = big.", minimum=1, maximum=10))
     favorite: bool = field(default=False, metadata=rules("Favorites are the default view."))
