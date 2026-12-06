@@ -127,7 +127,7 @@ zinnography/
 ├── src/zinnography/
 │   ├── __init__.py
 │   ├── __main__.py              `python -m zinnography` → cli.main()
-│   ├── cli.py                   subcommands: build, check, scaffold, serve
+│   ├── cli.py                   subcommands: build, check, scaffold, serve, stage
 │   ├── fields.py                field rules (FieldSpec) and the checker
 │   ├── config.py                SiteConfig dataclasses + loader
 │   ├── models.py                PhotoMeta, Photo, FilterGroup, FilterOption
@@ -137,6 +137,7 @@ zinnography/
 │   ├── render.py                Jinja environment, page context, asset hashes
 │   ├── build.py                 the whole build, start to finish
 │   ├── scaffold.py              write sidecar templates
+│   ├── stage.py                 lab scans → a new roll folder with sidecars
 │   └── serve.py                 build, then serve locally
 ├── .github/workflows/deploy.yml
 ├── .vscode/settings.json
@@ -148,7 +149,7 @@ zinnography/
 ├── biome.json
 ├── .editorconfig
 ├── .gitignore                   _site/, .venv/, .cache/, tool caches, .DS_Store
-└── script/                      install, format, lint, build, serve (section 17.5)
+└── script/                      install, format, lint, build, serve, stage (section 17.5)
 ```
 
 ### Fonts
@@ -377,6 +378,21 @@ The owner expects to add fields over time. That should take two steps:
 
 That's it. Templates, scaffolding, the filter menu and the URL filters all follow from those two places.
 
+### 5.8 Staging a new roll: `stage`
+
+`stage` turns a folder of lab scans into a new roll: it re-encodes each scan, names it `img-NN.jpg`, and writes its sidecar.
+
+`script/stage <scans-dir> [--roll-num 4] [--weight 7] [--favorite] [--year 2026] [--country USA] [--city Lompoc] [--location ...] [--film "Kodak Portra 400"] [--iso 400]`
+
+- **The scans are masters.** They are only ever read. Only files directly in the folder ending `.jpg` or `.jpeg` (any case) are used; everything else is skipped.
+- **Roll number:** by default, the highest `roll-NNN` in `photos/` plus one. `--roll-num` picks one (1 to 999); a number already in use is an error.
+- **Order and names:** scans are sorted naturally (`scan2` before `scan10`) and numbered `img-01`, `img-02`, … in that order.
+- **Re-encode:** Pillow, JPEG quality 92, keeping the ICC profile and EXIF. The build resizes from these.
+- **Sidecars:** the same template as `scaffold` (section 5.6), with the flags pre-filled. `alt` is left blank, so the build fails until it is written.
+- **Phase 1 reads only.** It checks the flags, the roll number and that every scan opens as an image, then reports every problem at once. If there are any, nothing is written.
+- **Phase 2 writes.** A scan that fails here is reported and skipped; its number stays unused, and the rest of the roll is still staged. The exit code is 1.
+- It never overwrites: the roll folder and every file are created new, or the command fails. It runs no `git` commands.
+
 ---
 
 ## 6. Site settings: `site.toml`
@@ -478,6 +494,7 @@ Use `argparse` (no extra dependency). Turn the parsed arguments into typed value
 | `zinnography build [--out _site]`         | Full build (section 7.1)                                                                                                                                                                                                                               |
 | `zinnography check`                       | Steps 1 to 4, plus opening each image to make sure Pillow can read it. No resizing. Prints problems, writes nothing. Exit 1 on errors                                                                                                                  |
 | `zinnography scaffold <roll-dir> [flags]` | Write missing sidecars (section 5.6)                                                                                                                                                                                                                   |
+| `zinnography stage <scans-dir> [flags]`   | Re-encode a folder of lab scans into a new roll folder, each with a sidecar (section 5.8)                                                                                                                                                              |
 | `zinnography serve [--port 8000]`         | Build, then serve `_site/` locally **under `/zinnography/`**, the same sub-path as GitHub Pages. That catches any URL that wrongly starts with `/`. A temp folder holding a link named `zinnography` that points at `_site/` works well. Print the URL |
 
 `[project.scripts] zinnography = "zinnography.cli:main"`, so `uv run zinnography build` works.
@@ -1284,10 +1301,11 @@ The repo follows GitHub's [Scripts to Rule Them All](https://github.com/github/s
 | `script/format`  | `uv run ruff format`, `uv run ruff check --fix`, `biome check --write`. Fixes formatting everywhere                       |
 | `script/lint`    | `uv run ruff format --check`, `uv run ruff check`, `uv run mypy`, `biome ci`, `uv run zinnography check`. Changes nothing |
 | `script/build`   | `uv run zinnography build`                                                                                                |
+| `script/stage`   | `uv run zinnography stage`. Lab scans → a new `photos/roll-NNN/` with sidecars (section 5.8)                              |
 | `script/serve`   | `uv run zinnography serve`. Builds and previews at `http://localhost:8000/zinnography/`                                   |
 
-- Every script starts with `set -e` and changes to the repo root, so it stops at the first failure and runs from any folder.
-- `script/build` and `script/serve` pass their arguments through: `script/serve --port 8001`, `script/build --out dist`.
+- Every script starts with `set -e` and changes to the repo root, so it stops at the first failure and runs from any folder. `script/stage` is the exception: it stays where you are, so a relative scans path means what you typed.
+- `script/build`, `script/serve` and `script/stage` pass their arguments through: `script/serve --port 8001`, `script/build --out dist`.
 - `script/install` does not install Biome. It only says so when Biome is missing.
 
 ### 17.6 Editor

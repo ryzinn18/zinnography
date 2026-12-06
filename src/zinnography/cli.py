@@ -1,4 +1,4 @@
-"""Command line: build, check, scaffold, serve."""
+"""Command line: build, check, scaffold, serve, stage."""
 
 import argparse
 import dataclasses
@@ -21,10 +21,17 @@ def main() -> None:
     sub.add_parser("check", help="validate site.toml and photos/, write nothing")
     p_scaffold = sub.add_parser("scaffold", help="write missing sidecars for a roll folder")
     p_scaffold.add_argument("folder", type=Path)
+    p_stage = sub.add_parser("stage", help="re-encode lab scans into a new roll, with sidecars")
+    p_stage.add_argument("roll", type=Path, help="folder of lab scans; only read, never changed")
+    p_stage.add_argument("--roll-num", type=int, help="default: the highest roll number + 1")
+    p_stage.add_argument("--photos", type=Path, default=Path("photos"), help=argparse.SUPPRESS)
+    p_stage.add_argument("--weight", type=int)
+    p_stage.add_argument("--favorite", action="store_true", default=None)
     hints = typing.get_type_hints(PhotoMeta)
     for name in _PREFILL:
         is_int = int in typing.get_args(hints[name])
-        p_scaffold.add_argument(f"--{name}", type=int if is_int else str)
+        for p in (p_scaffold, p_stage):
+            p.add_argument(f"--{name}", type=int if is_int else str)
     p_serve = sub.add_parser("serve", help="build, then serve under /zinnography/")
     p_serve.add_argument("--port", type=int, default=8000)
 
@@ -48,6 +55,13 @@ def main() -> None:
             given: dict[str, object] = vars(args)
             prefill = {n: given[n] for n in _PREFILL if given[n] is not None}
             code = scaffold(folder, prefill)
+        case "stage":
+            from zinnography.stage import stage  # noqa: PLC0415
+
+            given = vars(args)
+            names = [*_PREFILL, "weight", "favorite"]
+            prefill = {n: given[n] for n in names if given[n] is not None}
+            code = stage(args.roll, args.photos, args.roll_num, prefill)
         case _:
             from zinnography.serve import serve  # noqa: PLC0415
 

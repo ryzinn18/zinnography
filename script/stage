@@ -1,0 +1,8 @@
+#!/bin/sh
+# script/stage: re-encode a folder of lab scans into a new photos/roll-NNN/, with sidecars.
+# e.g. script/stage ~/scans/october --film "Kodak Portra 400" --iso 400
+set -e
+root="$(cd "$(dirname "$0")/.." && pwd)"
+
+# No cd here, unlike the other scripts: a relative roll path means relative to where you are.
+exec uv run --project "$root" zinnography stage --photos "$root/photos" "$@"

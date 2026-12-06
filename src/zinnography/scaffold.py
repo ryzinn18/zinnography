@@ -22,7 +22,7 @@ def _toml_value(value: object) -> str:
             return json.dumps(str(value), ensure_ascii=False)  # a valid TOML basic string
 
 
-def _sidecar_text(prefill: dict[str, object]) -> str:
+def sidecar_text(prefill: dict[str, object]) -> str:
     lines: list[str] = []
     for f in dataclasses.fields(PhotoMeta):
         spec = spec_of(f)
@@ -42,7 +42,7 @@ def scaffold(folder: Path, prefill: dict[str, object]) -> int:
     if not folder.is_dir():
         return report([Problem(Level.ERROR, str(folder), "not a folder")])
 
-    text = _sidecar_text(prefill)
+    text = sidecar_text(prefill)
     written = 0
     for image in sorted(folder.iterdir()):
         sidecar = image.with_suffix(".toml")
