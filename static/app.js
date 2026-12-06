@@ -2,7 +2,7 @@
 
 /* ---------- config ---------- */
 
-// Weight 1 gets `smallest`, weight 10 gets `largest` (percent of the feed's width).
+// Weight 1 gets `smallest`, weight 10 gets `largest` (percent of the feed's width, for a 3:2 landscape).
 // The first band whose minScreen <= window.innerWidth is used.
 const SIZES = [
   { minScreen: 1100, smallest: 15, largest: 60 }, // desktop
@@ -24,9 +24,14 @@ function applyWidths(visible) {
   for (const fig of visible) {
     const weight = Math.min(10, Math.max(1, Number.parseInt(fig.dataset.weight, 10) || 5));
     const percent = band.smallest + ((band.largest - band.smallest) * (weight - 1)) / 9;
-    const width = Math.floor((inner * percent) / 100); // round down so a row never overflows
+    const img = fig.querySelector(".frame img");
+    // Weight sets area, not width: `percent` is the width of a 3:2 landscape, and every other
+    // shape is scaled to cover the same area (a 2:3 portrait is that landscape turned on its side).
+    const shape = Math.sqrt(img.getAttribute("width") / img.getAttribute("height") / 1.5) || 1;
+    // round down so a row never overflows; cap for shapes wider than 3:2
+    const width = Math.min(inner, Math.floor((inner * percent * shape) / 100));
     fig.style.width = `${width}px`;
-    fig.querySelector(".frame img").sizes = `${width}px`;
+    img.sizes = `${width}px`;
   }
 }
 

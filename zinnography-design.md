@@ -33,7 +33,7 @@ Words like **must** and **never** are hard requirements. Everything else is the 
 | Banner               | One of the photos, chosen by ID in `site.toml`                                                                                                                      |
 | Feed order           | Sorted by ID. Oldest roll first by default; one config setting puts the newest roll first. Frames inside a roll always run in order                                 |
 | Feed layout          | Centered rows, then every photo slides up to rest on the one above it. **No Packery** (see section 11.1)                                                            |
-| Photo size           | Per-photo `weight` from 1 to 10 sets the photo's width. Height follows the photo's own shape                                                                        |
+| Photo size           | Per-photo `weight` from 1 to 10 sets the photo's area, so portraits and landscapes of one weight look the same size                                                 |
 | Loading              | Lazy. A photo loads only when it is visible (passes the filters) **and** near the screen                                                                            |
 | Filters              | Collapsed menu at the top right. Default view: Favorites only. Changes apply immediately and are mirrored in the URL query string, so a filtered view can be shared |
 | Preview              | Native `<dialog>`, dimmed and blurred background, caption and metadata shown only here                                                                              |
@@ -765,7 +765,7 @@ Packery was the first plan. It got dropped because it can't **center each row**:
                                                    └────┘
 ```
 
-1. **Size.** Each photo's **width** comes from its weight (section 11.3). Its **height** follows from its own shape, so crops are never changed and photos have no fixed shape.
+1. **Size.** Each photo's **area** comes from its weight (section 11.3). Its width and height split that area by its own shape, so crops are never changed and photos have no fixed shape.
 2. **Rows.** The feed is a flex container with `flex-wrap: wrap; justify-content: center; align-items: flex-start`. Photos fill rows in feed order, and each row is centered.
 3. **Pack.** Go through the visible photos in order. Slide each one straight up (`transform: translateY(...)`) until its top touches the lowest bottom edge of any already-placed photo it overlaps sideways, or the top of the feed. Left and right positions never change, so rows stay centered. Moving things with `transform` doesn't change the page height, so set the feed's height to the lowest photo bottom plus the bottom padding.
 
@@ -784,7 +784,7 @@ The gap between photos lives **inside** each figure (padding with the page backg
 - The size bands are a constant at the top of `app.js` (the prototype kept them there too):
 
 ```js
-// Weight 1 gets `smallest`, weight 10 gets `largest` (percent of the feed's width).
+// Weight 1 gets `smallest`, weight 10 gets `largest` (percent of the feed's width, for a 3:2 landscape).
 // The first band whose minScreen <= window.innerWidth is used.
 const SIZES = [
   { minScreen: 1100, smallest: 15, largest: 60 }, // desktop
@@ -798,10 +798,13 @@ const SIZES = [
 ```
 t       = (weight - 1) / 9
 percent = smallest + (largest - smallest) * t
-width   = floor(feedInnerWidth * percent / 100)  px   (round down so a row never overflows by a fraction)
+shape   = sqrt((imgWidth / imgHeight) / 1.5)
+width   = min(feedInnerWidth, floor(feedInnerWidth * percent * shape / 100))  px   (round down so a row never overflows by a fraction)
 ```
 
 `feedInnerWidth` is the feed's `clientWidth` minus its left and right padding.
+
+- Weight sets **area**, not width. `percent` is the width a 3:2 landscape gets; `shape` scales every other photo to the same area, so a 2:3 portrait is that landscape turned on its side (two-thirds as wide). Without it a portrait covers 2.25 times the area of a landscape of the same weight. The `min` caps shapes wider than 3:2 at the feed's width.
 
 - A missing or broken `data-weight` falls back to 5 and is clamped to 1 to 10. It should never happen, because the build validates it.
 - **Debug overlay:** if the URL ends in `#debug`, add `class="debug"` to `<body>`. CSS then shows a small label on every photo, like `003-08 · w7` (from `data-id` and `data-weight`). It's for tuning weights and finding a photo's sidecar. Turn it on or off with `hashchange` too. The hash is only ever used for `#debug`; filters live in the query string (section 13.5), so the two never clash.
