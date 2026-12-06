@@ -21,7 +21,9 @@ def _load() -> tuple[SiteConfig | None, list[Found], list[Problem]]:
     if isinstance(config, list):
         return None, [], config
     found, problems = discover(PHOTOS)
-    found.sort(key=lambda f: (f.roll, f.frame), reverse=config.feed.order is FeedOrder.NEWEST_FIRST)
+    # newest_first flips the rolls only; frames always run in shooting order
+    sign = -1 if config.feed.order is FeedOrder.NEWEST_FIRST else 1
+    found.sort(key=lambda f: (sign * f.roll, f.frame))
     ids = {f"{f.roll:03d}-{f.frame:02d}" for f in found}
     if config.banner not in ids:
         problems.append(
