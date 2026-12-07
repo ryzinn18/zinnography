@@ -541,6 +541,7 @@ Use `argparse` (no extra dependency). Turn the parsed arguments into typed value
       <span class="sr-only">Zinnography</span>
       {% include "_logo.html.j2" %}
     </h1>
+    <svg class="scroll-hint" viewBox="0 0 100 64" aria-hidden="true" focusable="false"><path d="M3,8 C21,13 39,27 54,49 L47,57 C36,38 20,20 3,8Z"/><path d="M97,4 C81,12 64,27 49,50 L55,58 C66,39 81,18 97,4Z"/><path d="M45,50 L47,63 L51,56 L56,64 L58,50Z"/><path d="M30,6 C36,12 40,18 43,25 C37,20 33,14 30,6Z"/><circle cx="12" cy="30" r="2.2"/><circle cx="89" cy="29" r="1.6"/><circle cx="72" cy="50" r="1.2"/></svg>
   </header>
 
   {% include "_filters.html.j2" %}
@@ -599,10 +600,10 @@ Notes:
 
 - **Fixed and full screen:** the banner image fills the whole window, cropped to fit (`object-fit: cover`), and never moves.
 - **Darkened slightly** by a top-to-bottom gradient so the title reads and the photos stand out.
-- **The title sits about a quarter of the way down** (`top: 26svh`), centered.
-- **The feed starts lower** (`clamp(260px, 62svh, 640px)` from the top) and scrolls up over the banner.
+- **The first screen is only the banner.** The title is centered on the upper third line (`top: 33.3svh`). A small down chevron (`.scroll-hint`, decorative, `aria-hidden`), an inline SVG of tapered brush strokes and flecks in the same style as the logo's Z, sits just above the lower third line (`top: 62svh`) to say there's more below.
+- **The feed starts one screen down** (`100svh` from the top) and scrolls up over the banner.
 - **Steady on phones.** Mobile browsers grow and shrink the viewport as the URL bar hides and shows. The banner is `100lvh` tall (the largest viewport, so it always covers the screen), and the title and feed offsets use `svh` (the smallest viewport, which doesn't change). Nothing jumps when the toolbar moves.
-- **The title fades out** as you scroll. It goes from fully visible at the top to invisible once you've scrolled 35% of the window height. That stops stray letters from peeking through holes in the feed.
+- **The title and the chevron fade out** as you scroll. The script sets `--fade` on the banner and both use it as their opacity. They go from fully visible at the top to invisible once you've scrolled 35% of the window height. That stops stray letters from peeking through holes in the feed.
 - **The image is decorative** (`alt=""`). It loads eagerly with high priority and is never lazy. It always uses the photo's largest resized file, with no `srcset`: the banner is cropped to cover the full screen height, so on a portrait phone it's shown far wider than the screen, and a `sizes="100vw"` hint would pick a file that's too small and looks blurry.
 - **The banner is one of the photos.** `site.toml` → `banner` holds a photo ID like `"003-08"`. Swapping it is a one-line change. The banner photo also appears in the feed like any other photo (if it passes the filters).
 
@@ -635,7 +636,8 @@ Notes:
 .banner h1 {
   position: absolute;
   z-index: 1;
-  top: 26svh;
+  top: 33.3svh; /* centered on the upper third line */
+  transform: translateY(-50%);
   left: 0;
   right: 0;
   margin: 0;
@@ -646,11 +648,26 @@ Notes:
   font-size: clamp(2.4rem, 12vw, 7rem);
   letter-spacing: 0.02em;
   filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.45));
-  will-change: opacity; /* app.js fades it while scrolling */
+  opacity: var(--fade, 1); /* app.js lowers --fade while scrolling */
+  will-change: opacity;
+}
+.scroll-hint {
+  /* a brush-stroke down chevron just above the lower third line, drawn like the logo's Z */
+  position: absolute;
+  z-index: 1;
+  top: 62svh;
+  left: 50%;
+  width: clamp(38px, 6.25vw, 58px);
+  transform: translate(-50%, -50%);
+  fill: currentColor;
+  overflow: visible;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+  opacity: var(--fade, 1);
+  will-change: opacity;
 }
 ```
 
-The fade, in `app.js`: on `scroll` (passive listener, throttled with `requestAnimationFrame`), set `title.style.opacity = 1 - clamp(scrollY / (innerHeight * 0.35), 0, 1)`. Also run it once on load.
+The fade, in `app.js`: on `scroll` (passive listener, throttled with `requestAnimationFrame`), set `--fade` on `.banner` to `1 - clamp(scrollY / (innerHeight * 0.35), 0, 1)`. Also run it once on load.
 
 ---
 
@@ -879,7 +896,7 @@ It does **not** need to run when an image loads, because every frame's size is a
   position: relative;
   z-index: 1;
   width: min(100%, 1320px);
-  margin: clamp(260px, 62svh, 640px) auto 0;
+  margin: 100svh auto 0; /* the first screen is only the banner */
   padding: 0 calc(var(--page-pad) - var(--gap) / 2) var(--page-pad);
   background: var(--hole-color);
   display: flex;
@@ -1391,7 +1408,7 @@ There are no unit tests, on purpose. Don't add `tests/`, pytest, coverage or tes
 
 - [ ] The banner is the photo named in `site.toml`, and it stays put while the feed scrolls over it. It looks sharp on a portrait phone.
 - [ ] On a phone-sized screen, scrolling (URL bar hiding and showing) doesn't move the banner, the title or the photos.
-- [ ] The title fades out over the first 35% of a screen of scrolling.
+- [ ] On load only the banner, the title (upper third) and the chevron (just above the lower third) show. Both fade out over the first 35% of a screen of scrolling.
 - [ ] The logo matches section 10: the Z's bottom stroke flows into the underline, and the underline clears the descenders of g, p and y. Check at phone, tablet and desktop widths.
 
 **Feed**

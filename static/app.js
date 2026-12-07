@@ -240,13 +240,13 @@ function readUrl() {
 
 /* ---------- banner title ---------- */
 
-// The title fades out as the feed slides over it, so no stray letters peek through holes.
-const title = document.querySelector(".banner h1");
+// The title and scroll hint fade out as the feed slides over them, so nothing peeks through holes.
+const banner = document.querySelector(".banner");
 let fadeQueued = false;
 function fadeTitle() {
   fadeQueued = false;
   const progress = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.35)));
-  title.style.opacity = String(1 - progress);
+  banner.style.setProperty("--fade", String(1 - progress));
 }
 window.addEventListener(
   "scroll",
