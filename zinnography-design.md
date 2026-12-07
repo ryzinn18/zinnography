@@ -116,6 +116,7 @@ zinnography/
 ├── static/                      copied as-is to the root of _site/
 │   ├── style.css
 │   ├── app.js
+│   ├── favicon.svg              the tab icon: the logo's Z on a dark square
 │   ├── og.jpg                   the picture shown in link previews (1200x630)
 │   └── fonts/
 │       ├── knewave.woff2
@@ -539,7 +540,7 @@ Use `argparse` (no extra dependency). Turn the parsed arguments into typed value
   {# shortcut: og.jpg is a saved picture of the landing page, retake it when the banner or logo changes #}
   <meta property="og:image" content="{{ page.url }}{{ asset_url('og.jpg') }}">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="{{ asset_url('favicon.svg') }}" type="image/svg+xml">
   <link rel="preload" href="fonts/knewave.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ asset_url('style.css') }}">
 </head>
@@ -572,6 +573,8 @@ Use `argparse` (no extra dependency). Turn the parsed arguments into typed value
 </body>
 </html>
 ```
+
+**Tab icon.** `static/favicon.svg` is the logo's Z (main strokes only; the flecks vanish at 16px) in off-white on a rounded square of the page background color, so it reads on light and dark tabs. It repeats the Z's paths from `_logo.html.j2`: change both together.
 
 **Link preview.** The `og:*` tags give chats and social sites a title and a picture when the link is pasted. The picture is `static/og.jpg`, a 1200x630 picture of the landing page (banner, title, chevron), with the same `?v=` hash as other assets. It is a saved file, not built: retake it when the banner or the logo changes.
 
