@@ -1,0 +1,20 @@
+# Short description for screen readers.
+alt = ""
+# Shown only in the preview pop-up.
+caption = ""
+# 1 = small, 10 = big.
+weight = 5
+# Favorites are the default view.
+favorite = false
+# Year the photo was taken.
+year = 2026
+# Country.
+country = "U.S.A"
+# City or town.
+city = "Big Sur"
+# Specific place, e.g. a beach or park.
+location = "Cambria"
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Fuji Film"
+# Film ISO.
+iso = 400
