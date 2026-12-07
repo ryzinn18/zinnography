@@ -615,8 +615,8 @@ Notes:
 - **Fixed and full screen:** the banner image fills the whole window, cropped to fit (`object-fit: cover`), and never moves.
 - **Darkened slightly** by a top-to-bottom gradient so the title reads and the photos stand out.
 - **The first screen is only the banner.** The title is centered on the upper third line (`top: 33.3svh`). A small down chevron (`.scroll-hint`, decorative, `aria-hidden`), an inline SVG of tapered brush strokes and flecks in the same style as the logo's Z, sits just above the lower third line (`top: 62svh`) to say there's more below.
-- **The feed starts one screen down** (`100svh` from the top) and scrolls up over the banner.
-- **Steady on phones.** Mobile browsers grow and shrink the viewport as the URL bar hides and shows. The banner is `100lvh` tall (the largest viewport, so it always covers the screen), and the title and feed offsets use `svh` (the smallest viewport, which doesn't change). Nothing jumps when the toolbar moves.
+- **The feed starts one screen down** (`100lvh` from the top, the tallest the screen gets, so its top never peeks in when the browser's bars retract) and scrolls up over the banner.
+- **Steady on phones.** Mobile browsers grow and shrink the viewport as the URL bar hides and shows. The banner is `100lvh` tall (the largest viewport, so it always covers the screen), the feed starts `100lvh` down, and the title and chevron offsets use `svh` (the smallest viewport). None of these change as the bars move. Nothing jumps when the toolbar moves.
 - **The title and the chevron fade out** as you scroll. The script sets `--fade` on the banner and both use it as their opacity. They go from fully visible at the top to invisible once you've scrolled 35% of the window height. That stops stray letters from peeking through holes in the feed.
 - **The image is decorative** (`alt=""`). It loads eagerly with high priority and is never lazy. It always uses the photo's largest resized file, with no `srcset`: the banner is cropped to cover the full screen height, so on a portrait phone it's shown far wider than the screen, and a `sizes="100vw"` hint would pick a file that's too small and looks blurry.
 - **The banner is one of the photos.** `site.toml` → `banner` holds a photo ID like `"003-08"`. Swapping it is a one-line change. The banner photo also appears in the feed like any other photo (if it passes the filters).
@@ -910,7 +910,7 @@ It does **not** need to run when an image loads, because every frame's size is a
   position: relative;
   z-index: 1;
   width: min(100%, 1320px);
-  margin: 100svh auto 0; /* the first screen is only the banner */
+  margin: 100lvh auto 0; /* lvh, not svh: the feed must stay hidden when the browser bars retract */
   padding: 0 calc(var(--page-pad) - var(--gap) / 2) var(--page-pad);
   background: var(--hole-color);
   display: flex;

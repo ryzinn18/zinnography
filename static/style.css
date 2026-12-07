@@ -174,7 +174,7 @@ body {
   position: relative;
   z-index: 1;
   width: min(100%, 1320px);
-  margin: 100svh auto 0; /* the first screen is only the banner */
+  margin: 100lvh auto 0; /* lvh, not svh: the feed must stay hidden when the browser bars retract */
   padding: 0 calc(var(--page-pad) - var(--gap) / 2) var(--page-pad);
   background: var(--hole-color);
   display: flex;
