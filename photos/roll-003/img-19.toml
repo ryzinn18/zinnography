@@ -3,9 +3,9 @@ alt = ""
 # Shown only in the preview pop-up.
 caption = ""
 # 1 = small, 10 = big.
-weight = 3
+weight = 5
 # Favorites are the default view.
-favorite = false
+favorite = true
 # Year the photo was taken.
 year = 2026
 # Country.

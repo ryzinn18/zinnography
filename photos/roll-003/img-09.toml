@@ -5,7 +5,7 @@ caption = ""
 # 1 = small, 10 = big.
 weight = 9
 # Favorites are the default view.
-favorite = true
+favorite = false
 # Year the photo was taken.
 year = 2026
 # Country.
