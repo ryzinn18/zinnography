@@ -14,6 +14,7 @@ STATIC = Path("static")
 @dataclass(frozen=True, slots=True)
 class PageContext:
     title: str
+    url: str
     banner: Photo
     photos: tuple[Photo, ...]
     filter_groups: tuple[FilterGroup, ...]

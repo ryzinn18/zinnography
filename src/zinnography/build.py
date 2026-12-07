@@ -85,6 +85,7 @@ def build(out: Path) -> int:
     html = render(
         PageContext(
             title=config.title,
+            url=config.url,
             banner=banner,
             photos=tuple(photos),
             filter_groups=tuple(groups),

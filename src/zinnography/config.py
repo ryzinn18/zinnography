@@ -30,6 +30,7 @@ class Feed:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class SiteConfig:
     title: str = dataclasses.field(metadata=rules("Page title.", min_length=1))
+    url: str = dataclasses.field(metadata=rules("The live site address.", min_length=1))
     banner: str = dataclasses.field(metadata=rules("Photo ID of the banner.", min_length=1))
     filters: tuple[Filter, ...] = ()
     feed: Feed = dataclasses.field(default_factory=Feed)
@@ -54,6 +55,8 @@ def load_config(path: Path) -> SiteConfig | list[Problem]:
 
     allowed = {"roll"} | {f.name for f in dataclasses.fields(PhotoMeta)} - NOT_FILTERABLE
     problems: list[Problem] = []
+    if not (result.url.startswith("https://") and result.url.endswith("/")):
+        problems.append(err('url: must start with "https://" and end with "/"'))
     seen: set[str] = set()
     for i, f in enumerate(result.filters):
         if f.field not in allowed:

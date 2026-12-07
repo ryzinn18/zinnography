@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>{{ page.title }}</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:url" content="{{ page.url }}">
+  {# shortcut: og.jpg is a saved picture of the landing page, retake it when the banner or logo changes #}
+  <meta property="og:image" content="{{ page.url }}{{ asset_url('og.jpg') }}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
   <link rel="preload" href="fonts/knewave.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ asset_url('style.css') }}">

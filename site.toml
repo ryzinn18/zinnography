@@ -1,4 +1,5 @@
 title = "Zinnography"       # used for <title>
+url = "https://ryzinn18.github.io/zinnography/"  # the live address; link previews need it
 banner = "002-16"           # the ID of the photo to use as the banner
 
 # Filter menu dropdowns, top to bottom. "Favorites" is always shown first and isn't listed here.

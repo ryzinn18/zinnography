@@ -116,6 +116,7 @@ zinnography/
 ├── static/                      copied as-is to the root of _site/
 │   ├── style.css
 │   ├── app.js
+│   ├── og.jpg                   the picture shown in link previews (1200x630)
 │   └── fonts/
 │       ├── knewave.woff2
 │       └── knewave-OFL.txt
@@ -419,6 +420,7 @@ Only settings the owner actually changes live here. Everything else is a constan
 
 ```toml
 title = "Zinnography"       # used for <title>
+url = "https://ryzinn18.github.io/zinnography/"  # the live address; link previews need it
 banner = "001-02"           # the ID of the photo to use as the banner
 
 # Filter menu dropdowns, top to bottom. "Favorites" is always shown first and isn't listed here.
@@ -438,6 +440,7 @@ order = "newest_first"      # oldest_first | newest_first (rolls flip; frames st
 
 Load it into a `SiteConfig` dataclass (in `config.py`) with the same checker, so unknown keys and wrong types are errors there too. `feed.order` is a `FeedOrder(StrEnum)`. Then check:
 
+- `url` starts with `https://` and ends with `/`. It is the live address; the link-preview tags need it because a preview image URL must be absolute.
 - Every `filters[].field` is `roll` or a `PhotoMeta` field other than `alt`, `caption`, `weight` and `favorite`. Check against `dataclasses.fields(PhotoMeta)` at runtime, not a hard-coded list. No field is listed twice.
 - `banner` is checked after discovery (section 5.4).
 
@@ -530,6 +533,12 @@ Use `argparse` (no extra dependency). Turn the parsed arguments into typed value
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>{{ page.title }}</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:url" content="{{ page.url }}">
+  {# shortcut: og.jpg is a saved picture of the landing page, retake it when the banner or logo changes #}
+  <meta property="og:image" content="{{ page.url }}{{ asset_url('og.jpg') }}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
   <link rel="preload" href="fonts/knewave.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ asset_url('style.css') }}">
@@ -563,6 +572,8 @@ Use `argparse` (no extra dependency). Turn the parsed arguments into typed value
 </body>
 </html>
 ```
+
+**Link preview.** The `og:*` tags give chats and social sites a title and a picture when the link is pasted. The picture is `static/og.jpg`, a 1200x630 picture of the landing page (banner, title, chevron), with the same `?v=` hash as other assets. It is a saved file, not built: retake it when the banner or the logo changes.
 
 ### One photo (`templates/_photo.html.j2`)
 
