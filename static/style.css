@@ -334,6 +334,9 @@ body {
   max-height: 100vh;
   overflow: visible;
 }
+.preview:focus {
+  outline: none;
+}
 .preview::backdrop {
   background: rgba(0, 0, 0, 0.62);
   -webkit-backdrop-filter: blur(14px);
@@ -354,6 +357,54 @@ body {
   height: auto;
   margin: 0 auto;
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+}
+/* Previous / next: a full-height click zone down each side of the screen. The dialog is centred,
+   so `50% - 50vw` is the screen's edge; `position: fixed` would jump during the pop animation. */
+.preview .step {
+  position: absolute;
+  top: calc(50% - 50vh);
+  height: 100vh;
+  width: max(18vw, 64px);
+  padding: 0 max(8px, 1vw);
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  opacity: 0.85;
+}
+.preview .step[hidden] {
+  display: none;
+}
+.preview .step:focus-visible {
+  outline: none; /* a ring round the whole strip is noise; ring the chevron instead */
+}
+.preview .step:hover,
+.preview .step:focus-visible {
+  opacity: 1;
+}
+.preview .previous {
+  left: calc(50% - 50vw);
+}
+.preview .next {
+  right: calc(50% - 50vw);
+  justify-content: flex-end;
+}
+.preview .chevron {
+  /* narrow enough to sit in the margin beside a full-width photo (4vw each side) */
+  width: clamp(30px, 4vw, 46px);
+  fill: currentColor;
+  overflow: visible;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+  transform: rotate(-90deg); /* the down chevron, turned to point right */
+}
+.preview .previous .chevron {
+  transform: rotate(90deg);
+}
+.preview .step:focus-visible .chevron {
+  outline: 2px solid currentColor;
+  outline-offset: 8px;
 }
 .preview .caption,
 .preview .meta {

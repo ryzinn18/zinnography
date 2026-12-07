@@ -124,6 +124,7 @@ zinnography/
 ├── templates/
 │   ├── index.html.j2            the page
 │   ├── _logo.html.j2            the Zinnography logo (inline SVG)
+│   ├── _chevron.html.j2         macro: the brush-stroke chevron (banner scroll hint, preview arrows)
 │   ├── _filters.html.j2         the filter menu
 │   ├── _photo.html.j2           macro: one <figure> per photo
 │   └── annotate.html            the `annotate` editing page (not part of the site)
@@ -551,7 +552,8 @@ Use `argparse` (no extra dependency). Turn the parsed arguments into typed value
       <span class="sr-only">Zinnography</span>
       {% include "_logo.html.j2" %}
     </h1>
-    <svg class="scroll-hint" viewBox="0 0 100 64" aria-hidden="true" focusable="false"><path d="M3,8 C21,13 39,27 54,49 L47,57 C36,38 20,20 3,8Z"/><path d="M97,4 C81,12 64,27 49,50 L55,58 C66,39 81,18 97,4Z"/><path d="M45,50 L47,63 L51,56 L56,64 L58,50Z"/><path d="M30,6 C36,12 40,18 43,25 C37,20 33,14 30,6Z"/><circle cx="12" cy="30" r="2.2"/><circle cx="89" cy="29" r="1.6"/><circle cx="72" cy="50" r="1.2"/></svg>
+    {% from "_chevron.html.j2" import chevron %}
+    {{ chevron("scroll-hint") }}
   </header>
 
   {% include "_filters.html.j2" %}
@@ -562,8 +564,10 @@ Use `argparse` (no extra dependency). Turn the parsed arguments into typed value
   </main>
   <p class="feed-empty" hidden>No photos match these filters.</p>
 
-  <dialog class="preview" aria-label="Photo preview">
+  <dialog class="preview" aria-label="Photo preview" tabindex="-1">
+    <button class="step previous" type="button" aria-label="Previous photo">{{ chevron("chevron") }}</button>
     <img alt="">
+    <button class="step next" type="button" aria-label="Next photo">{{ chevron("chevron") }}</button>
     <p class="caption"></p>
     <p class="meta"></p>
   </dialog>
@@ -1149,7 +1153,8 @@ Kept from the prototype. The changes: it now shows the metadata line too, and th
   - An empty caption or meta line is hidden.
 - **Background:** `::backdrop` is `rgba(0,0,0,0.62)` with `backdrop-filter: blur(14px)`.
 - **Animation:** the dialog scales up slightly and fades in (0.22s). No animation if the visitor prefers reduced motion.
-- **Closing:** click anywhere, or press Esc. On close, drop focus (`document.activeElement.blur()`) so the photo doesn't keep a focus ring.
+- **Previous and next:** a brush-stroke chevron on each side of the photo (the banner's `.scroll-hint` mark from `_chevron.html.j2`, turned sideways). Each is a `<button>` whose click zone is a full-height strip down that side of the screen (`max(18vw, 64px)` wide), with the chevron in the margin beside the photo. Clicking a zone, or pressing the left or right arrow key, moves to the neighbouring photo **among those the filters currently show**, in feed order. At either end of the feed that side's arrow is hidden; it does not wrap around. On opening, focus goes to the dialog itself (`tabindex="-1"`), not to the first arrow, so no focus ring shows until the visitor tabs to one.
+- **Closing:** click anywhere outside the two arrow zones, or press Esc. On close, drop focus (`document.activeElement.blur()`) so the photo doesn't keep a focus ring.
 - **Scroll lock:** `html:has(dialog[open]) { overflow: hidden; }` freezes the feed while the preview is open. On devices with a fine pointer, `html { scrollbar-gutter: stable; }` stops the page shifting sideways.
 
 ---
@@ -1461,7 +1466,8 @@ There are no unit tests, on purpose. Don't add `tests/`, pytest, coverage or tes
 - [ ] It opens on click and on Enter/Space.
 - [ ] It shows the caption and meta line, with the background dimmed and blurred.
 - [ ] Opening a tall portrait photo doesn't fetch the widest file.
-- [ ] Clicking anywhere or pressing Esc closes it.
+- [ ] The arrows, and the left and right arrow keys, move through the photos the filters show. Each arrow is hidden at its end of the feed.
+- [ ] Clicking anywhere outside the arrow zones, or pressing Esc, closes it.
 - [ ] Scrolling is frozen while it's open.
 
 **Deploy**

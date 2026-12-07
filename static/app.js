@@ -264,8 +264,18 @@ const dialog = document.querySelector(".preview");
 const dialogImg = dialog.querySelector("img");
 const dialogCaption = dialog.querySelector(".caption");
 const dialogMeta = dialog.querySelector(".meta");
+const dialogPrevious = dialog.querySelector(".previous");
+const dialogNext = dialog.querySelector(".next");
+let current; // the figure in the preview
+
+// The photo `offset` places from the current one, among those the filters show. None past either end.
+function neighbour(offset) {
+  const visible = figures.filter((f) => !f.hidden);
+  return visible[visible.indexOf(current) + offset];
+}
 
 function openPreview(fig) {
+  current = fig;
   const img = fig.querySelector(".frame img");
   // The width it will really be shown at; a tall photo is limited by height, not width.
   const ratio = img.width / img.height;
@@ -276,7 +286,17 @@ function openPreview(fig) {
   dialogImg.alt = img.alt;
   dialogCaption.textContent = fig.querySelector("figcaption").textContent.trim();
   dialogMeta.textContent = fig.querySelector(".meta").textContent.trim();
-  dialog.showModal();
+  dialogPrevious.hidden = !neighbour(-1);
+  dialogNext.hidden = !neighbour(1);
+  if (!dialog.open) {
+    dialog.showModal();
+    dialog.focus(); // not the first arrow, which would get a focus ring on the next key press
+  }
+}
+
+function step(offset) {
+  const fig = neighbour(offset);
+  if (fig) openPreview(fig);
 }
 
 for (const fig of figures) {
@@ -290,6 +310,21 @@ for (const fig of figures) {
     }
   });
 }
+for (const [button, offset] of [
+  [dialogPrevious, -1],
+  [dialogNext, 1],
+]) {
+  button.addEventListener("click", (e) => {
+    e.stopPropagation(); // a click anywhere else in the preview closes it
+    step(offset);
+  });
+}
+// On the document: hiding an arrow at the end of the feed takes the focus out of the dialog.
+document.addEventListener("keydown", (e) => {
+  if (!dialog.open) return;
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
 dialog.addEventListener("click", () => dialog.close());
 // Closing hands focus back to the photo, which would keep a focus ring; let go of it.
 dialog.addEventListener("close", () => document.activeElement?.blur());
