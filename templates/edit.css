@@ -134,6 +134,9 @@
   z-index: 1;
   left: 50%;
   width: max-content;
+  max-width: calc(100vw - var(--panel) - 24px); /* wraps rather than slide under the form */
+  flex-wrap: wrap;
+  justify-content: center;
   margin-top: 16px;
   transform: translateX(-50%);
   display: flex;
@@ -141,13 +144,15 @@
   align-items: center;
   font-size: 0.9rem;
 }
-.crop-bar label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.crop-bar output {
-  width: 5ch;
+.crop-bar input[type="text"] {
+  width: 6ch;
+  padding: 6px 8px;
+  font: inherit;
+  color: inherit;
+  text-align: right;
+  background: #1a1a1a;
+  border: 1px solid #555;
+  border-radius: 6px;
 }
 .crop-box {
   position: absolute;
@@ -238,4 +243,9 @@
 .edit button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+/* Only Apply and Cancel are coloured; the turn and tilt buttons are plain. */
+.crop-bar button:not([data-do="crop"], [data-do="cancel"]) {
+  background: #1a1a1a;
+  border-color: #555;
 }

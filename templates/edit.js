@@ -269,11 +269,15 @@ bar.className = "crop-bar";
 bar.innerHTML = `
   <button type="button" data-do="left" aria-label="Turn left">↺ 90°</button>
   <button type="button" data-do="right" aria-label="Turn right">↻ 90°</button>
-  <label>Straighten <input type="range" min="-15" max="15" step="0.1" value="0"></label>
-  <output>0.0°</output>
+  <span>Straighten</span>
+  <button type="button" data-do="less" aria-label="Tilt 0.1° left">−</button>
+  <input type="range" min="-15" max="15" step="0.1" value="0" aria-label="Straighten">
+  <button type="button" data-do="more" aria-label="Tilt 0.1° right">+</button>
+  <label><input type="text" inputmode="decimal" aria-label="Degrees">°</label>
   <button type="button" data-do="crop">Apply</button>
   <button type="button" data-do="cancel">Cancel</button>`;
-const tilt = bar.querySelector("input");
+const tilt = bar.querySelector('[type="range"]');
+const degrees = bar.querySelector('[type="text"]');
 const cropping = () => document.body.classList.contains("cropping");
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 
@@ -294,7 +298,7 @@ function draw() {
   area.style.height = `${bh * scale}px`;
   const [left, top, right, bottom] = box.map((share) => `${share * 100}%`);
   frame.style.inset = `${top} calc(100% - ${right}) calc(100% - ${bottom}) ${left}`;
-  bar.querySelector("output").textContent = `${Number(tilt.value).toFixed(1)}°`;
+  degrees.value = Number(tilt.value).toFixed(1);
 }
 
 // Reset the box to the largest one of the photo's own shape that avoids the empty corners a tilt
@@ -355,12 +359,22 @@ bar.addEventListener("click", (e) => {
   if (act === "crop")
     reshape("/edit/crop", { id: shown, turns, angle: Number(tilt.value), box }, "Cropped");
   if (act === "cancel") stopCrop();
+  if (act === "less" || act === "more") {
+    if (act === "less") tilt.stepDown();
+    else tilt.stepUp();
+    fit();
+  }
   if (act === "left" || act === "right") {
     turns = (turns + (act === "left" ? 3 : 1)) % 4;
     fit();
   }
 });
 tilt.addEventListener("input", fit);
+// Typed degrees take effect on Enter or on leaving the box; the slider keeps them within its range.
+degrees.addEventListener("change", () => {
+  tilt.value = Number.parseFloat(degrees.value) || 0;
+  fit();
+});
 window.addEventListener("resize", () => {
   if (cropping()) draw();
 });
