@@ -14,15 +14,27 @@ from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from PIL import Image, ImageOps
+
 from zinnography.build import PHOTOS, build
 from zinnography.config import load_config
 from zinnography.discover import Found, discover
 from zinnography.fields import load_into, spec_of
 from zinnography.models import PhotoMeta
 from zinnography.scaffold import sidecar_text
+from zinnography.stage import QUALITY
 
 EDITOR = Path("templates")  # edit.js and edit.css live here; they are never built into the site
+STASH = Path("stash")  # each photo as it was before a crop; not in git, and never tidied here
 _LOCAL_HOSTS = {"127.0.0.1", "localhost"}
+MAX_TILT = 15  # degrees of straightening
+MIN_SIDE = 16  # pixels; the smallest crop
+_BLOCK = 16  # JPEG block size: a crop that starts on this grid re-saves with far less change
+_TURNS = {  # quarter turns clockwise
+    1: Image.Transpose.ROTATE_270,
+    2: Image.Transpose.ROTATE_180,
+    3: Image.Transpose.ROTATE_90,
+}
 # Added to the feed page as it is served, so the built site carries no editing code.
 _TAGS = (
     '<meta name="edit-token" content="{token}">'
@@ -47,6 +59,13 @@ def _sidecars() -> dict[str, Found]:
     return {f"{f.roll:03d}-{f.frame:02d}": f for f in found}
 
 
+def _stashes(image: Path) -> list[Path]:
+    """Copies of `image` from before each crop, oldest first: stash/photos/roll-NNN/img-NN.N.jpg."""
+    kept = (STASH / image.parent).glob(f"{image.stem}.*{image.suffix}")
+    numbered = [p for p in kept if p.name.split(".")[1].isdigit()]
+    return sorted(numbered, key=lambda p: int(p.name.split(".")[1]))
+
+
 def _data() -> dict[str, object]:
     """What the editor needs: the fields, and each photo's values as the form holds them."""
     fields = [
@@ -54,14 +73,16 @@ def _data() -> dict[str, object]:
         for f in dataclasses.fields(PhotoMeta)
         for s in [spec_of(f)]
     ]
+    found = _sidecars()
     photos = {
         photo: {
             k: v if isinstance(v, bool) else "" if v is None else str(v)
             for k, v in dataclasses.asdict(f.meta).items()
         }
-        for photo, f in _sidecars().items()
+        for photo, f in found.items()
     }
-    return {"fields": fields, "photos": photos}
+    undo = [photo for photo, f in found.items() if _stashes(f.image)]
+    return {"fields": fields, "photos": photos, "undo": undo}
 
 
 def _check(values: dict[str, object]) -> PhotoMeta | dict[str, str]:
@@ -131,6 +152,79 @@ def _delete(photo: str) -> str:
         else:
             print(f"deleted {path}")
     return "; ".join(failed)
+
+
+def _cropped(
+    original: Image.Image, turns: int, angle: float, box: list[float]
+) -> Image.Image | str:
+    """`original` turned, straightened and cropped, or why not. `box` is in shares of the result."""
+    if turns not in range(4) or abs(angle) > MAX_TILT:
+        return f"turns must be 0 to 3 and the tilt within {MAX_TILT} degrees"
+    img = ImageOps.exif_transpose(original)
+    if turns:
+        img = img.transpose(_TURNS[turns])
+    inside = Image.new("L", img.size, 255)  # white where there is photo once it is tilted
+    if angle:  # the only step that recomputes pixels
+        img = img.rotate(-angle, resample=Image.Resampling.BICUBIC, expand=True)
+        inside = inside.rotate(-angle, expand=True)
+    w, h = img.size
+    left, top, right, bottom = (round(f * side) for f, side in zip(box, (w, h, w, h), strict=True))
+    if not angle:
+        left -= left % _BLOCK
+        top -= top % _BLOCK
+    if (
+        not (0 <= left <= right - MIN_SIDE and 0 <= top <= bottom - MIN_SIDE)
+        or right > w
+        or bottom > h
+    ):
+        return f"the crop box must lie inside the photo and be at least {MIN_SIDE} pixels a side"
+    if (left, top, right, bottom) == (0, 0, w, h) and not turns and not angle:
+        return "nothing to change"
+    if inside.crop((left, top, right, bottom)).getextrema() != (255, 255):  # not all white
+        return "the crop box reaches into an empty corner of the tilted photo"
+    return img.crop((left, top, right, bottom))
+
+
+def _crop(photo: str, turns: int, angle: float, box: list[float]) -> str:
+    """Turn, straighten and crop one photo in place, in one save. Returns what failed, or ""."""
+    found = _sidecars().get(photo)
+    if not found:
+        return "no such photo"
+    tmp = found.image.with_suffix(".tmp")  # never leave a half-written photo
+    try:
+        with Image.open(found.image) as original:
+            result = _cropped(original, turns, angle, box)
+            if isinstance(result, str):
+                return result
+            extra = {k: result.info[k] for k in ("icc_profile", "exif") if k in result.info}
+            result.save(tmp, original.format, quality=QUALITY, optimize=True, **extra)
+        # Keep the photo as it was, so the crop can be undone. One more copy per crop.
+        kept = _stashes(found.image)
+        number = int(kept[-1].name.split(".")[1]) + 1 if kept else 1
+        keep = STASH / found.image.parent / f"{found.image.stem}.{number}{found.image.suffix}"
+        keep.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(found.image, keep)
+        tmp.replace(found.image)
+    except (OSError, ValueError, TypeError) as exc:
+        return f"could not crop {found.image}: {exc}"
+    print(f"cropped {found.image}")
+    return ""
+
+
+def _undo(photo: str) -> str:
+    """Put back the photo from before its last crop, byte for byte. Returns what failed, or ""."""
+    found = _sidecars().get(photo)
+    if not found:
+        return "no such photo"
+    kept = _stashes(found.image)
+    if not kept:
+        return "no crop to undo"
+    try:
+        kept[-1].replace(found.image)
+    except OSError as exc:
+        return f"could not restore {found.image}: {exc}"
+    print(f"restored {found.image}")
+    return ""
 
 
 class _Server(ThreadingHTTPServer):
@@ -211,9 +305,13 @@ class _Handler(SimpleHTTPRequestHandler):
                 with self.server.lock:
                     result = _apply(body)
                     result["build"] = self.server.rebuild() if result["saved"] else ""
-            case "/edit/delete":
+            case "/edit/delete" | "/edit/undo":
                 with self.server.lock:
-                    error = _delete(str(body))
+                    error = (_delete if self.path == "/edit/delete" else _undo)(str(body))
+                    result = {"error": error, "build": "" if error else self.server.rebuild()}
+            case "/edit/crop":
+                with self.server.lock:
+                    error = _crop(body["id"], body["turns"], body["angle"], body["box"])
                     result = {"error": error, "build": "" if error else self.server.rebuild()}
             case _:
                 self.send_error(HTTPStatus.NOT_FOUND)

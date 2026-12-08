@@ -162,6 +162,7 @@ async function check() {
 
 function fill() {
   title.textContent = shown;
+  undo.hidden = !undoable.has(shown);
   for (const { name, kind } of fields) {
     const input = form.elements[name];
     if (kind === "bool") input.checked = current[shown][name];
@@ -208,7 +209,15 @@ function buildForm() {
     question.textContent = `Are you sure? This deletes photo ${shown} and its sidecar for good.`;
     confirmBox.showModal();
   });
-  form.append(button, bin, confirmBox);
+  const scissors = document.createElement("button");
+  scissors.type = "button";
+  scissors.textContent = "Crop…";
+  scissors.addEventListener("click", startCrop);
+  undo.type = "button";
+  undo.textContent = "Undo crop";
+  undo.addEventListener("click", () => reshape("/edit/undo", shown, "Restored"));
+  form.append(button, " ", scissors, " ", undo, bin, confirmBox);
+  dialog.append(area, bar);
   dialog.append(form);
 }
 
@@ -232,6 +241,167 @@ no.textContent = "Cancel";
 no.autofocus = true; // so a stray Enter cancels
 no.addEventListener("click", () => confirmBox.close());
 confirmBox.append(question, yes, no);
+
+/* ---------- crop, turn and straighten ---------- */
+
+const img = dialog.querySelector("img");
+const SMALLEST = 0.02; // of the photo's width or height
+let box; // [left, top, right, bottom], as shares of the turned photo's bounding box
+let turns = 0; // quarter turns clockwise
+let drag;
+let undoable = new Set(); // ids of the photos with a crop to undo
+const undo = document.createElement("button");
+
+const area = document.createElement("div"); // lies over the turned photo's bounding box
+area.className = "crop-area";
+const frame = document.createElement("div");
+frame.className = "crop-box";
+for (const edges of ["lt", "t", "rt", "l", "r", "lb", "b", "rb"]) {
+  const handle = document.createElement("i");
+  handle.dataset.edges = edges;
+  frame.append(handle);
+}
+area.append(frame);
+area.addEventListener("click", (e) => e.stopPropagation());
+
+const bar = document.createElement("div");
+bar.className = "crop-bar";
+bar.innerHTML = `
+  <button type="button" data-do="left" aria-label="Turn left">↺ 90°</button>
+  <button type="button" data-do="right" aria-label="Turn right">↻ 90°</button>
+  <label>Straighten <input type="range" min="-15" max="15" step="0.1" value="0"></label>
+  <output>0.0°</output>
+  <button type="button" data-do="crop">Crop</button>
+  <button type="button" data-do="cancel">Cancel</button>`;
+const tilt = bar.querySelector("input");
+const cropping = () => document.body.classList.contains("cropping");
+const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
+
+// Show the turn and tilt on the photo, and lay the area and the box over it.
+function draw() {
+  const w = img.offsetWidth;
+  const h = img.offsetHeight;
+  const turn = ((turns * 90 + Number(tilt.value)) * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(turn));
+  const sin = Math.abs(Math.sin(turn));
+  const bw = w * cos + h * sin;
+  const bh = w * sin + h * cos;
+  const scale = Math.min(1, w / bw, h / bh); // the turned photo stays inside the space it had
+  img.style.transform = `rotate(${turn}rad) scale(${scale})`;
+  area.style.left = `${img.offsetLeft + (w - bw * scale) / 2}px`;
+  area.style.top = `${img.offsetTop + (h - bh * scale) / 2}px`;
+  area.style.width = `${bw * scale}px`;
+  area.style.height = `${bh * scale}px`;
+  const [left, top, right, bottom] = box.map((share) => `${share * 100}%`);
+  frame.style.inset = `${top} calc(100% - ${right}) calc(100% - ${bottom}) ${left}`;
+  bar.querySelector("output").textContent = `${Number(tilt.value).toFixed(1)}°`;
+}
+
+// Reset the box to the largest one of the photo's own shape that avoids the empty corners a tilt
+// leaves. With no tilt that is the whole photo.
+function fit() {
+  const w = turns % 2 ? img.offsetHeight : img.offsetWidth;
+  const h = turns % 2 ? img.offsetWidth : img.offsetHeight;
+  const angle = (Math.abs(tilt.value) * Math.PI) / 180;
+  const bw = w * Math.cos(angle) + h * Math.sin(angle);
+  const bh = w * Math.sin(angle) + h * Math.cos(angle);
+  const share = (angle ? 0.995 : 1) * Math.min(w / bw, h / bh); // a hair inside, for rounding
+  const x = (share * w) / bw / 2;
+  const y = (share * h) / bh / 2;
+  box = [0.5 - x, 0.5 - y, 0.5 + x, 0.5 + y];
+  draw();
+}
+
+function startCrop() {
+  turns = 0;
+  tilt.value = 0;
+  document.body.classList.add("cropping");
+  fit();
+}
+
+function stopCrop() {
+  document.body.classList.remove("cropping");
+  img.style.transform = "";
+}
+
+// Crop the photo on screen, or undo its last crop. The page then reloads, since its shape changed.
+async function reshape(path, body, done) {
+  const id = shown;
+  await apply();
+  if (dirty().length) return; // the reload would throw that edit away; apply() has said what is wrong
+  queue = queue
+    .then(async () => {
+      const result = await post(path, body);
+      if (result.error) flash(false, [`${id} was not changed: ${result.error}`]);
+      else if (result.build)
+        flash(false, [
+          `${done} ${id}, but the build failed, so the feed is unchanged: ${result.build}`,
+        ]);
+      else {
+        const back = { id, message: `${done} ${id}`, open: true };
+        sessionStorage.setItem(RETURN_KEY, JSON.stringify(back));
+        location.reload();
+      }
+    })
+    .catch(() => {}); // post() has already said what went wrong
+}
+
+bar.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const act = e.target.dataset.do;
+  // One save for the turn, the tilt and the box.
+  if (act === "crop")
+    reshape("/edit/crop", { id: shown, turns, angle: Number(tilt.value), box }, "Cropped");
+  if (act === "cancel") stopCrop();
+  if (act === "left" || act === "right") {
+    turns = (turns + (act === "left" ? 3 : 1)) % 4;
+    fit();
+  }
+});
+tilt.addEventListener("input", fit);
+window.addEventListener("resize", () => {
+  if (cropping()) draw();
+});
+
+// Drag a handle to move its edges, or the box itself to move all of it.
+frame.addEventListener("pointerdown", (e) => {
+  frame.setPointerCapture(e.pointerId);
+  drag = { edges: e.target.dataset.edges ?? "", x: e.clientX, y: e.clientY, box };
+});
+frame.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = (e.clientX - drag.x) / area.offsetWidth;
+  const dy = (e.clientY - drag.y) / area.offsetHeight;
+  let [left, top, right, bottom] = drag.box;
+  if (!drag.edges) {
+    const x = clamp(dx, -left, 1 - right);
+    const y = clamp(dy, -top, 1 - bottom);
+    box = [left + x, top + y, right + x, bottom + y];
+  } else {
+    if (drag.edges.includes("l")) left = clamp(left + dx, 0, right - SMALLEST);
+    if (drag.edges.includes("r")) right = clamp(right + dx, left + SMALLEST, 1);
+    if (drag.edges.includes("t")) top = clamp(top + dy, 0, bottom - SMALLEST);
+    if (drag.edges.includes("b")) bottom = clamp(bottom + dy, top + SMALLEST, 1);
+    box = [left, top, right, bottom];
+  }
+  draw();
+});
+for (const done of ["pointerup", "pointercancel"])
+  frame.addEventListener(done, () => {
+    drag = undefined;
+  });
+
+// While cropping, a stray click or arrow key must not close the preview or change the photo.
+dialog.addEventListener(
+  "click",
+  (e) => {
+    if (cropping() && (e.target === dialog || e.target === img)) e.stopImmediatePropagation();
+  },
+  true,
+);
+dialog.addEventListener("keydown", (e) => {
+  if (cropping() && e.key.startsWith("Arrow")) e.stopPropagation();
+});
 
 /* ---------- the Edit pill ---------- */
 
@@ -257,6 +427,7 @@ row.append(pill, filtersToggle);
 /* ---------- following the preview ---------- */
 
 dialog.addEventListener("preview-show", (e) => {
+  stopCrop();
   if (!editing()) return;
   if (shown) apply(); // leaving a photo saves it
   shown = e.detail.dataset.id;
@@ -264,6 +435,7 @@ dialog.addEventListener("preview-show", (e) => {
 });
 
 dialog.addEventListener("close", async () => {
+  stopCrop();
   if (!banner.hidden) document.body.append(banner);
   const left = shown;
   shown = undefined;
@@ -284,6 +456,7 @@ window.addEventListener("beforeunload", (event) => {
 
 const data = await (await fetch("/edit/data")).json();
 fields = data.fields;
+undoable = new Set(data.undo);
 for (const [id, values] of Object.entries(data.photos)) {
   saved[id] = values;
   current[id] = structuredClone(values);
@@ -295,6 +468,8 @@ setEditing(localStorage.getItem("zinnography-edit") !== "off");
 const back = JSON.parse(sessionStorage.getItem(RETURN_KEY) ?? "null");
 sessionStorage.removeItem(RETURN_KEY);
 if (back) {
-  document.getElementById(`p-${back.id}`)?.scrollIntoView({ block: "center" });
+  const fig = document.getElementById(`p-${back.id}`);
+  fig?.scrollIntoView({ block: "center" });
+  if (back.open && fig && !fig.hidden) fig.click(); // a crop: show how it came out
   flash(true, [back.message]);
 }

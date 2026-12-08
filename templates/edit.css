@@ -79,7 +79,8 @@
   margin: 2px 0 0;
   color: #ff7b7b;
 }
-.edit button {
+.edit button,
+.crop-bar button {
   padding: 6px 16px;
   font: inherit;
   color: inherit;
@@ -111,6 +112,85 @@
 }
 .edit-confirm button {
   margin-right: 8px;
+}
+
+/* ---------- crop, turn and straighten ---------- */
+.crop-area,
+.crop-bar {
+  display: none;
+}
+.cropping .crop-area {
+  display: block;
+  position: absolute;
+}
+.cropping .preview .step {
+  display: none; /* they would take drags near the photo's edges */
+}
+.cropping .edit {
+  z-index: 1; /* above the dimming */
+}
+.cropping .crop-bar {
+  position: relative;
+  z-index: 1;
+  left: 50%;
+  width: max-content;
+  margin-top: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.crop-bar label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.crop-bar output {
+  width: 5ch;
+}
+.crop-box {
+  position: absolute;
+  border: 1px solid #fff;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.6); /* dims everything outside the box */
+  cursor: move;
+  touch-action: none;
+}
+.crop-box i {
+  position: absolute;
+  top: calc(50% - 7px);
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border: 1px solid #111;
+  cursor: ns-resize;
+}
+.crop-box [data-edges="l"],
+.crop-box [data-edges="r"] {
+  cursor: ew-resize;
+}
+.crop-box [data-edges="lt"],
+.crop-box [data-edges="rb"] {
+  cursor: nwse-resize;
+}
+.crop-box [data-edges="rt"],
+.crop-box [data-edges="lb"] {
+  cursor: nesw-resize;
+}
+.crop-box [data-edges*="l"] {
+  left: -7px;
+}
+.crop-box [data-edges*="r"] {
+  left: auto;
+  right: -7px;
+}
+.crop-box [data-edges*="t"] {
+  top: -7px;
+}
+.crop-box [data-edges*="b"] {
+  top: auto;
+  bottom: -7px;
 }
 
 /* ---------- the banner ---------- */
