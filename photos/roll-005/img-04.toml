@@ -3,7 +3,7 @@ alt = ""
 # Shown only in the preview pop-up.
 caption = ""
 # 1 = small, 10 = big.
-weight = 7
+weight = 9
 # Favorites are the default view.
 favorite = true
 # Year the photo was taken.
