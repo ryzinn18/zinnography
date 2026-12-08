@@ -61,6 +61,7 @@
   display: block;
   opacity: 0.6;
 }
+.edit select,
 .edit input[type="text"] {
   width: 100%;
   margin-top: 4px;

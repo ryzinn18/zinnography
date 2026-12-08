@@ -32,6 +32,13 @@ def _load() -> tuple[SiteConfig | None, list[Found], list[Problem]]:
     return config, found, problems
 
 
+def in_order(values: set[str]) -> list[str]:
+    """Numbers by size, anything else by letter: the order of every menu of field values."""
+    if all(v.isdigit() for v in values):
+        return sorted(values, key=int)
+    return sorted(values, key=lambda v: (v.casefold(), v))
+
+
 def _filter_groups(
     config: SiteConfig, photos: list[Photo]
 ) -> tuple[list[FilterGroup], list[Problem]]:
@@ -42,10 +49,7 @@ def _filter_groups(
         values = {v for p in photos if (v := p.filter_value(f.field)) is not None}
         if not values:
             continue
-        if all(v.isdigit() for v in values):
-            ordered = sorted(values, key=int)
-        else:
-            ordered = sorted(values, key=lambda v: (v.casefold(), v))
+        ordered = in_order(values)
         by_case: defaultdict[str, list[str]] = defaultdict(list)
         for v in ordered:
             by_case[v.casefold()].append(v)

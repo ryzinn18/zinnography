@@ -16,7 +16,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-from zinnography.build import PHOTOS, build
+from zinnography.build import PHOTOS, build, in_order
 from zinnography.config import load_config
 from zinnography.discover import Found, discover
 from zinnography.fields import load_into, spec_of
@@ -68,14 +68,31 @@ def _stashes(image: Path) -> list[Path]:
     return sorted(numbered, key=lambda p: int(p.name.split(".")[1]))
 
 
+def _choices(f: dataclasses.Field[typing.Any], found: dict[str, Found]) -> list[str] | None:
+    """A field's drop-down: every value in use, or its whole range. None for free text."""
+    spec = spec_of(f)
+    if f.default is None:
+        used = {str(v) for p in found.values() if (v := getattr(p.meta, f.name)) is not None}
+        return in_order(used)
+    if spec and spec.minimum is not None and spec.maximum is not None:
+        return [str(n) for n in range(spec.minimum, spec.maximum + 1)]
+    return None
+
+
 def _data() -> dict[str, object]:
     """What the editor needs: the fields, and each photo's values as the form holds them."""
+    found = _sidecars()
     fields = [
-        {"name": f.name, "kind": _KINDS[f.name], "description": s.description if s else ""}
+        {
+            "name": f.name,
+            "kind": _KINDS[f.name],
+            "description": s.description if s else "",
+            "choices": _choices(f, found),
+            "open": f.default is None,  # may be blank, or a value not yet in use
+        }
         for f in dataclasses.fields(PhotoMeta)
         for s in [spec_of(f)]
     ]
-    found = _sidecars()
     photos = {
         photo: {
             k: v if isinstance(v, bool) else "" if v is None else str(v)

@@ -84,6 +84,10 @@ function apply() {
       const sent = Object.fromEntries(changed.map((id) => [id, structuredClone(current[id])]));
       const result = await post("/edit/apply", sent);
       for (const id of result.saved) saved[id] = sent[id];
+      // A value just saved joins the menus, but never under a box that is being typed in.
+      if (shown)
+        for (const f of fields)
+          if (f.choices && document.activeElement !== form.elements[f.name]) choose(f);
       const problems = Object.entries(result.errors).flatMap(([id, byField]) =>
         Object.entries(byField).map(([field, reason]) => `${id} · ${field}: ${reason}`),
       );
@@ -160,20 +164,45 @@ async function check() {
   if (mine === latest && id === shown) paint(errors[id]);
 }
 
+const NEW = "\0"; // the value of the "new…" item; no field can hold it
+
+// Show a field's menu when the menu has its value, else its text box.
+function choose({ name, choices, open }) {
+  const input = form.elements[name];
+  const pick = document.getElementById(`edit-pick-${name}`);
+  const value = current[shown][name];
+  // Values saved since the page loaded go last; a reload puts them in order.
+  const listed = new Set(choices);
+  if (open) for (const values of Object.values(saved)) listed.add(values[name]);
+  listed.delete("");
+  const items = [...listed].map((v) => new Option(v));
+  if (open) items.unshift(new Option("—", ""));
+  if (open) items.push(new Option("new…", NEW));
+  pick.replaceChildren(...items);
+  const found = listed.has(value) || (open && value === "");
+  pick.value = value;
+  input.value = value; // an abandoned "new…" leaves the box empty
+  pick.hidden = !found;
+  input.hidden = found;
+  pick.previousElementSibling.htmlFor = (found ? pick : input).id;
+}
+
 function fill() {
   title.textContent = shown;
   undo.hidden = !undoable.has(shown);
-  for (const { name, kind } of fields) {
-    const input = form.elements[name];
-    if (kind === "bool") input.checked = current[shown][name];
-    else input.value = current[shown][name];
+  for (const field of fields) {
+    const input = form.elements[field.name];
+    if (field.kind === "bool") input.checked = current[shown][field.name];
+    else input.value = current[shown][field.name];
+    if (field.choices) choose(field);
   }
   paint();
   check();
 }
 
 function buildForm() {
-  for (const { name, kind, description } of fields) {
+  for (const field of fields) {
+    const { name, kind, description } = field;
     const box = document.createElement("div");
     box.className = "field";
     const label = document.createElement("label");
@@ -195,7 +224,26 @@ function buildForm() {
     const error = document.createElement("p");
     error.className = "error";
     error.id = `edit-error-${name}`;
-    box.append(label, kind === "bool" ? " " : "", input, hint, error);
+    const pick = document.createElement("select");
+    pick.id = `edit-pick-${name}`;
+    pick.addEventListener("input", () => {
+      if (pick.value === NEW) {
+        pick.hidden = true;
+        input.hidden = false;
+        input.value = ""; // the field keeps its value until something is typed
+        label.htmlFor = input.id;
+        input.focus();
+        return;
+      }
+      input.value = pick.value;
+      input.dispatchEvent(new Event("input"));
+    });
+    // Leaving the text box empty brings the menu back.
+    if (field.choices)
+      input.addEventListener("blur", () => {
+        if (shown && !input.value) choose(field);
+      });
+    box.append(label, field.choices ? pick : kind === "bool" ? " " : "", input, hint, error);
     form.append(box);
   }
   const button = document.createElement("button");
