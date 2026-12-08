@@ -1,0 +1,133 @@
+/* Styles for the local editor that script/serve adds to the feed page. Never part of the built site. */
+
+/* ---------- the Edit pill, beside Filters ---------- */
+.edit-row {
+  display: flex;
+  gap: 8px;
+}
+.edit-toggle[aria-pressed="true"] {
+  color: #111;
+  background: rgba(242, 239, 233, 0.9);
+}
+
+/* ---------- the preview makes room for the form ---------- */
+.editing .preview {
+  --panel: min(380px, 45vw);
+  right: var(--panel); /* the dialog now centres itself in what is left of the screen */
+}
+.editing .preview img {
+  max-width: min(calc(92vw - var(--panel)), 1500px);
+}
+.editing .preview .caption,
+.editing .preview .meta {
+  display: none; /* the form shows them, and shows them as edited */
+}
+.editing .preview .previous {
+  left: calc(50% - 50vw + var(--panel) / 2);
+}
+.editing .preview .next {
+  right: calc(50% - 50vw + var(--panel) / 2);
+}
+
+/* ---------- the form: a full-height panel on the right ---------- */
+.edit {
+  display: none;
+  position: absolute;
+  top: calc(50% - 50vh);
+  left: calc(50% + 50vw - var(--panel) / 2);
+  width: var(--panel);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 16px;
+  text-align: left;
+  font-size: 0.9rem;
+  background: rgba(14, 14, 14, 0.92);
+  border-left: 1px solid rgba(242, 239, 233, 0.15);
+}
+.editing .edit {
+  display: block;
+}
+.edit h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+.edit .field {
+  margin-bottom: 12px;
+}
+.edit label {
+  font-weight: 600;
+}
+.edit small {
+  display: block;
+  opacity: 0.6;
+}
+.edit input[type="text"] {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  font: inherit;
+  color: inherit;
+  background: #1a1a1a;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+.edit input.invalid {
+  border-color: #ff5a5a;
+  background: #3a1414;
+}
+.edit .error {
+  margin: 2px 0 0;
+  color: #ff7b7b;
+}
+.edit button {
+  padding: 6px 16px;
+  font: inherit;
+  color: inherit;
+  background: #1d4f2c;
+  border: 1px solid #2f7d46;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* ---------- the banner ---------- */
+.edit-banner {
+  position: fixed;
+  z-index: 10;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: min(560px, 90vw);
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 0.9rem;
+  color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+.edit-banner[hidden] {
+  display: none;
+}
+.edit-banner.ok {
+  background: #1d4f2c;
+  border: 1px solid #2f7d46;
+}
+.edit-banner.bad {
+  background: #5a1a1a;
+  border: 1px solid #a33;
+}
+.edit-banner p {
+  margin: 0;
+}
+.edit-banner button {
+  padding: 0 4px;
+  font: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}

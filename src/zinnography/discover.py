@@ -37,7 +37,7 @@ def discover(root: Path) -> tuple[list[Found], list[Problem]]:
             continue
         m = ROLL_RE.fullmatch(entry.name)
         if m and entry.is_dir():
-            f, p = discover_roll(entry, int(m.group(1)))
+            f, p = _discover_roll(entry, int(m.group(1)))
             found += f
             problems += p
         elif entry.name.startswith("roll-"):
@@ -47,7 +47,7 @@ def discover(root: Path) -> tuple[list[Found], list[Problem]]:
     return found, problems
 
 
-def discover_roll(folder: Path, roll: int) -> tuple[list[Found], list[Problem]]:  # noqa: C901 (one pass over the folder reads clearer than split helpers)
+def _discover_roll(folder: Path, roll: int) -> tuple[list[Found], list[Problem]]:  # noqa: C901 (one pass over the folder reads clearer than split helpers)
     images: defaultdict[int, list[Path]] = defaultdict(list)
     sidecars: dict[int, Path] = {}
     problems: list[Problem] = []

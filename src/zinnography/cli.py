@@ -1,4 +1,4 @@
-"""Command line: annotate, build, check, scaffold, serve, stage."""
+"""Command line: build, check, scaffold, serve, stage."""
 
 import argparse
 import dataclasses
@@ -32,11 +32,7 @@ def _parser() -> argparse.ArgumentParser:
         is_int = int in typing.get_args(hints[name])
         for p in (p_scaffold, p_stage):
             p.add_argument(f"--{name}", type=int if is_int else str)
-    p_annotate = sub.add_parser("annotate", help="edit a roll's sidecars in the browser")
-    p_annotate.add_argument("roll", type=int, help="roll number, e.g. 4 for photos/roll-004")
-    p_annotate.add_argument("--port", type=int, default=8001)
-    p_annotate.add_argument("--photos", type=Path, default=Path("photos"), help=argparse.SUPPRESS)
-    p_serve = sub.add_parser("serve", help="build, then serve under /zinnography/")
+    p_serve = sub.add_parser("serve", help="build, then serve under /zinnography/, with editing")
     p_serve.add_argument("--port", type=int, default=8000)
     return parser
 
@@ -46,10 +42,6 @@ def main() -> None:
     command: str = args.command
     # Imported late so `--help` stays fast and doesn't load Pillow or Jinja.
     match command:
-        case "annotate":
-            from zinnography.annotate import annotate  # noqa: PLC0415
-
-            code = annotate(args.roll, args.photos, args.port)
         case "build":
             from zinnography.build import build  # noqa: PLC0415
 

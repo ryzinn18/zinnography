@@ -127,11 +127,12 @@ zinnography/
 │   ├── _chevron.html.j2         macro: the brush-stroke chevron (banner scroll hint, preview arrows)
 │   ├── _filters.html.j2         the filter menu
 │   ├── _photo.html.j2           macro: one <figure> per photo
-│   └── annotate.html            the `annotate` editing page (not part of the site)
+│   ├── edit.js                  the local editor `serve` adds to the feed page (not part of the site)
+│   └── edit.css                 its styles
 ├── src/zinnography/
 │   ├── __init__.py
 │   ├── __main__.py              `python -m zinnography` → cli.main()
-│   ├── cli.py                   subcommands: annotate, build, check, scaffold, serve, stage
+│   ├── cli.py                   subcommands: build, check, scaffold, serve, stage
 │   ├── fields.py                field rules (FieldSpec) and the checker
 │   ├── config.py                SiteConfig dataclasses + loader
 │   ├── models.py                PhotoMeta, Photo, FilterGroup, FilterOption
@@ -142,8 +143,7 @@ zinnography/
 │   ├── build.py                 the whole build, start to finish
 │   ├── scaffold.py              write sidecar templates
 │   ├── stage.py                 lab scans → a new roll folder with sidecars
-│   ├── annotate.py              edit a roll's sidecars in the browser
-│   └── serve.py                 build, then serve locally
+│   └── serve.py                 build, serve locally, and save edits made in the page
 ├── .github/workflows/deploy.yml
 ├── .vscode/settings.json
 ├── .vscode/extensions.json
@@ -154,7 +154,7 @@ zinnography/
 ├── biome.json
 ├── .editorconfig
 ├── .gitignore                   _site/, .venv/, .cache/, tool caches, .DS_Store
-└── script/                      install, format, lint, build, serve, stage, annotate (section 17.5)
+└── script/                      install, format, lint, build, serve, stage (section 17.5)
 ```
 
 ### Fonts
@@ -398,21 +398,22 @@ That's it. Templates, scaffolding, the filter menu and the URL filters all follo
 - **Phase 2 writes.** A scan that fails here is reported and skipped; its number stays unused, and the rest of the roll is still staged. The exit code is 1.
 - It never overwrites: the roll folder and every file are created new, or the command fails. It runs no `git` commands.
 
-### 5.9 Filling in sidecars: `annotate`
+### 5.9 Editing sidecars in the feed: `serve`
 
-`annotate` opens one roll in a browser tab: the photo on the left, its sidecar fields on the right. It edits sidecars that already exist; creating them is `stage`'s job.
+`script/serve` shows the real feed and lets you edit it. It edits sidecars that already exist; creating them is `stage`'s job.
 
-`script/annotate 4 [--port 8001]` opens `photos/roll-004`.
-
-- **Phase 1 runs in the terminal.** The roll must exist, every photo must have a sidecar that passes the checker (section 5.5), and every image must open. Every problem is reported, and the page only opens if there are none.
-- **Phase 2 is the page.** It starts at the lowest frame. The form is built from `PhotoMeta`: a checkbox for a boolean, a text box for everything else. A blank box means "not set".
+- **The live site carries none of this.** `serve` adds three tags to the feed page as it sends it: a token, `edit.css` and `edit.js` (both in `templates/`). `script/build` output is unchanged. `app.js` has one line for the editor's sake: the preview announces the photo it shows with a `preview-show` event.
+- **The Edit pill** sits beside Filters. On: the preview shows the form. Off: the preview is exactly what visitors see. The choice is remembered (`localStorage`); it starts on.
+- **The form** is a panel on the right of the preview, built from `PhotoMeta`: a checkbox for a boolean, a text box for everything else. A blank box means "not set". The preview's caption and meta line are hidden while editing, since the form shows them as edited. Arrow keys typed in a box move the cursor, not the photo.
 - **Live checking:** each edit is sent to the local server, which runs the same checker the build uses. An invalid field's box turns red, with the reason under it. The rules are never copied into JavaScript.
-- **Buttons:** Previous and Next (disabled at the ends), Check, Apply, Exit.
-  - **Check** validates every photo as edited and lists each problem as photo, field and reason. It saves nothing.
-  - **Apply** saves every changed photo that is valid and lists the ones it could not save. One failure does not stop the rest, and the page stays open.
-  - **Exit** stops the server without saving, after a warning if there are unsaved edits. A page can't close its own tab, so the tab is left saying it is safe to close.
+- **Edits stay in memory** until they are applied. Applying happens on the Apply button (or Enter), on moving to the previous or next photo, and on closing the preview. Closing or reloading the tab applies nothing; the browser warns if edits would be lost.
+- **Apply** saves every changed photo that is valid, then rebuilds. One failure does not stop the rest. Applies run one at a time.
+- **The banner:** green for about two seconds when everything saved; red, listing photo, field and reason (or why the build failed), until its × is clicked. Neither blocks the page.
+- **The feed refreshes when the preview closes**, not on every step: the page reloads and returns to the photo that was open. It does not reload while an edit is still unsaved, since that would throw the edit away.
+- **Rebuilds never break the page being viewed.** Each build goes into a fresh temp folder, and the `zinnography` link is switched to it in one step.
 - Sidecars are rewritten from the `scaffold` template (section 5.6), so hand-written comments in a sidecar are lost. Only changed sidecars are written, each through a temporary file. Images are never written, and no `git` commands run.
-- The server listens on `127.0.0.1` only, refuses requests addressed to any other host name, and only accepts writes carrying a token that it gave to its own page.
+- The server listens on `127.0.0.1` only, refuses requests addressed to any other host name, and only accepts writes carrying the token it gave to its own page.
+- `serve` does not watch files. A change made outside the page (a new roll from `stage`, a template, a stylesheet) shows after the next apply or a restart.
 
 ---
 
@@ -512,14 +513,13 @@ The site never ships originals. For every photo the build makes a few smaller JP
 
 Use `argparse` (no extra dependency). Turn the parsed arguments into typed values right away so nothing untyped leaks into the code.
 
-| Command                                            | What it does                                                                                                                                                                                                                                           |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `zinnography build [--out _site]`                  | Full build (section 7.1)                                                                                                                                                                                                                               |
-| `zinnography check`                                | Steps 1 to 4, plus opening each image to make sure Pillow can read it. No resizing. Prints problems, writes nothing. Exit 1 on errors                                                                                                                  |
-| `zinnography scaffold <roll-dir> [flags]`          | Write missing sidecars (section 5.6)                                                                                                                                                                                                                   |
-| `zinnography stage <scans-dir> [flags]`            | Re-encode a folder of lab scans into a new roll folder, each with a sidecar (section 5.8)                                                                                                                                                              |
-| `zinnography annotate <roll-number> [--port 8001]` | Edit a roll's sidecars in the browser, one photo at a time (section 5.9)                                                                                                                                                                               |
-| `zinnography serve [--port 8000]`                  | Build, then serve `_site/` locally **under `/zinnography/`**, the same sub-path as GitHub Pages. That catches any URL that wrongly starts with `/`. A temp folder holding a link named `zinnography` that points at `_site/` works well. Print the URL |
+| Command                                   | What it does                                                                                                                                                                                                                                                                  |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zinnography build [--out _site]`         | Full build (section 7.1)                                                                                                                                                                                                                                                      |
+| `zinnography check`                       | Steps 1 to 4, plus opening each image to make sure Pillow can read it. No resizing. Prints problems, writes nothing. Exit 1 on errors                                                                                                                                         |
+| `zinnography scaffold <roll-dir> [flags]` | Write missing sidecars (section 5.6)                                                                                                                                                                                                                                          |
+| `zinnography stage <scans-dir> [flags]`   | Re-encode a folder of lab scans into a new roll folder, each with a sidecar (section 5.8)                                                                                                                                                                                     |
+| `zinnography serve [--port 8000]`         | Build into a temp folder, then serve it locally **under `/zinnography/`**, the same sub-path as GitHub Pages, through a link named `zinnography`. That catches any URL that wrongly starts with `/`. Adds the editor (section 5.9). Print the URL. It does not write `_site/` |
 
 `[project.scripts] zinnography = "zinnography.cli:main"`, so `uv run zinnography build` works.
 
@@ -1353,18 +1353,17 @@ If `ruff format` warns that another rule conflicts with it, add that rule to `ig
 
 The repo follows GitHub's [Scripts to Rule Them All](https://github.com/github/scripts-to-rule-them-all) convention: every routine task is an executable shell script in `script/`, with no file extension, so the commands stay the same whatever tools sit behind them. CI calls the same scripts.
 
-| Script            | What it runs                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `script/install`  | `uv sync` (`uv sync --locked` when `CI` is set). Installs and updates Python and the dependencies                         |
-| `script/format`   | `uv run ruff format`, `uv run ruff check --fix`, `biome check --write`. Fixes formatting everywhere                       |
-| `script/lint`     | `uv run ruff format --check`, `uv run ruff check`, `uv run mypy`, `biome ci`, `uv run zinnography check`. Changes nothing |
-| `script/build`    | `uv run zinnography build`                                                                                                |
-| `script/stage`    | `uv run zinnography stage`. Lab scans → a new `photos/roll-NNN/` with sidecars (section 5.8)                              |
-| `script/annotate` | `uv run zinnography annotate`. Fill in a roll's sidecars in the browser (section 5.9)                                     |
-| `script/serve`    | `uv run zinnography serve`. Builds and previews at `http://localhost:8000/zinnography/`                                   |
+| Script           | What it runs                                                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `script/install` | `uv sync` (`uv sync --locked` when `CI` is set). Installs and updates Python and the dependencies                                  |
+| `script/format`  | `uv run ruff format`, `uv run ruff check --fix`, `biome check --write`. Fixes formatting everywhere                                |
+| `script/lint`    | `uv run ruff format --check`, `uv run ruff check`, `uv run mypy`, `biome ci`, `uv run zinnography check`. Changes nothing          |
+| `script/build`   | `uv run zinnography build`                                                                                                         |
+| `script/stage`   | `uv run zinnography stage`. Lab scans → a new `photos/roll-NNN/` with sidecars (section 5.8)                                       |
+| `script/serve`   | `uv run zinnography serve`. Builds, previews at `http://localhost:8000/zinnography/`, and edits sidecars in the page (section 5.9) |
 
 - Every script starts with `set -e` and changes to the repo root, so it stops at the first failure and runs from any folder. `script/stage` is the exception: it stays where you are, so a relative scans path means what you typed.
-- `script/build`, `script/serve`, `script/stage` and `script/annotate` pass their arguments through: `script/serve --port 8001`, `script/build --out dist`.
+- `script/build`, `script/serve` and `script/stage` pass their arguments through: `script/serve --port 8001`, `script/build --out dist`.
 - `script/install` does not install Biome. It only says so when Biome is missing.
 
 ### 17.6 Editor

@@ -288,6 +288,8 @@ function openPreview(fig) {
   dialogMeta.textContent = fig.querySelector(".meta").textContent.trim();
   dialogPrevious.hidden = !neighbour(-1);
   dialogNext.hidden = !neighbour(1);
+  // For script/serve's local editor, which follows along; nothing on the live site listens.
+  dialog.dispatchEvent(new CustomEvent("preview-show", { detail: fig }));
   if (!dialog.open) {
     dialog.showModal();
     dialog.focus(); // not the first arrow, which would get a focus ring on the next key press
