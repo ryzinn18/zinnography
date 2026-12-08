@@ -89,7 +89,8 @@
   border-radius: 6px;
   cursor: pointer;
 }
-.edit .delete {
+.edit .delete,
+.crop-bar [data-do="cancel"] {
   background: #5a1a1a;
   border-color: #a33;
 }
@@ -113,7 +114,6 @@
 .edit-confirm button {
   margin-right: 8px;
 }
-
 /* ---------- crop, turn and straighten ---------- */
 .crop-area,
 .crop-bar {
@@ -234,4 +234,8 @@
   background: none;
   border: 0;
   cursor: pointer;
+}
+.edit button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

@@ -209,7 +209,6 @@ function buildForm() {
     question.textContent = `Are you sure? This moves photo ${shown} and its sidecar to stash/.`;
     confirmBox.showModal();
   });
-  const scissors = document.createElement("button");
   scissors.type = "button";
   scissors.textContent = "Crop…";
   scissors.addEventListener("click", startCrop);
@@ -251,6 +250,7 @@ let turns = 0; // quarter turns clockwise
 let drag;
 let undoable = new Set(); // ids of the photos with a crop to undo
 const undo = document.createElement("button");
+const scissors = document.createElement("button"); // opens crop mode; greyed out while it is open
 
 const area = document.createElement("div"); // lies over the turned photo's bounding box
 area.className = "crop-area";
@@ -271,7 +271,7 @@ bar.innerHTML = `
   <button type="button" data-do="right" aria-label="Turn right">↻ 90°</button>
   <label>Straighten <input type="range" min="-15" max="15" step="0.1" value="0"></label>
   <output>0.0°</output>
-  <button type="button" data-do="crop">Crop</button>
+  <button type="button" data-do="crop">Apply</button>
   <button type="button" data-do="cancel">Cancel</button>`;
 const tilt = bar.querySelector("input");
 const cropping = () => document.body.classList.contains("cropping");
@@ -316,11 +316,13 @@ function startCrop() {
   turns = 0;
   tilt.value = 0;
   document.body.classList.add("cropping");
+  scissors.disabled = true;
   fit();
 }
 
 function stopCrop() {
   document.body.classList.remove("cropping");
+  scissors.disabled = false;
   img.style.transform = "";
 }
 
