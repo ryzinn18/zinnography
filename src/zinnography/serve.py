@@ -25,7 +25,9 @@ from zinnography.scaffold import sidecar_text
 from zinnography.stage import QUALITY
 
 EDITOR = Path("templates")  # edit.js and edit.css live here; they are never built into the site
-STASH = Path("stash")  # each photo as it was before a crop; not in git, and never tidied here
+STASH = Path(
+    "stash"
+)  # deleted photos, and photos as they were before a crop; not in git, never tidied here
 _LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 MAX_TILT = 15  # degrees of straightening
 MIN_SIDE = 16  # pixels; the smallest crop
@@ -136,21 +138,27 @@ def _apply(edits: dict[str, dict[str, object]]) -> dict[str, object]:
 
 
 def _delete(photo: str) -> str:
-    """Remove one photo and its sidecar for good. Returns what failed, or ""."""
+    """Move one photo and its sidecar out of photos/ into the stash. Returns what failed, or ""."""
     found = _sidecars().get(photo)  # the paths come from disk, never from the request
     if not found:
         return "no such photo"
     config = load_config(Path("site.toml"))
     if not isinstance(config, list) and config.banner == photo:
         return "this is the banner photo; change `banner` in site.toml first"
+    paths = (found.image, found.image.with_suffix(".toml"))
+    if taken := [str(STASH / p) for p in paths if (STASH / p).exists()]:
+        return (
+            f"{', '.join(taken)} is in the way; clear it first"  # never overwrite a stashed photo
+        )
     failed: list[str] = []
-    for path in (found.image, found.image.with_suffix(".toml")):
+    for path in paths:
         try:
-            path.unlink()
+            (STASH / path).parent.mkdir(parents=True, exist_ok=True)
+            path.rename(STASH / path)
         except OSError as exc:
-            failed.append(f"could not delete {path}: {exc}")
+            failed.append(f"could not move {path}: {exc}")
         else:
-            print(f"deleted {path}")
+            print(f"moved {path} to {STASH / path}")
     return "; ".join(failed)
 
 

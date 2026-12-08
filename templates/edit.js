@@ -100,7 +100,7 @@ function apply() {
   return queue;
 }
 
-// Remove a photo and its sidecar for good, then move to the next photo (or the previous, or out).
+// Move a photo and its sidecar to the stash, then show the next photo (or the previous, or none).
 function remove(id) {
   queue = queue
     .then(async () => {
@@ -206,7 +206,7 @@ function buildForm() {
   bin.className = "delete";
   bin.textContent = "Delete";
   bin.addEventListener("click", () => {
-    question.textContent = `Are you sure? This deletes photo ${shown} and its sidecar for good.`;
+    question.textContent = `Are you sure? This moves photo ${shown} and its sidecar to stash/.`;
     confirmBox.showModal();
   });
   const scissors = document.createElement("button");
