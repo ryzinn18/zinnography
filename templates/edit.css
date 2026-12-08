@@ -88,6 +88,30 @@
   border-radius: 6px;
   cursor: pointer;
 }
+.edit .delete {
+  background: #5a1a1a;
+  border-color: #a33;
+}
+.edit > .delete {
+  float: right;
+}
+.edit-confirm {
+  max-width: min(360px, 90vw);
+  padding: 16px;
+  color: inherit;
+  background: #1a1a1a;
+  border: 1px solid #555;
+  border-radius: 10px;
+}
+.edit-confirm::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.edit-confirm p {
+  margin: 0 0 14px;
+}
+.edit-confirm button {
+  margin-right: 8px;
+}
 
 /* ---------- the banner ---------- */
 .edit-banner {

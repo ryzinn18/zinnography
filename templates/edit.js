@@ -100,6 +100,35 @@ function apply() {
   return queue;
 }
 
+// Remove a photo and its sidecar for good, then move to the next photo (or the previous, or out).
+function remove(id) {
+  queue = queue
+    .then(async () => {
+      const result = await post("/edit/delete", id);
+      if (result.error) {
+        flash(false, [`${id} was not deleted: ${result.error}`]);
+        return;
+      }
+      delete saved[id]; // any unsaved edit to it goes too
+      delete current[id];
+      lastSaved = `Deleted ${id}`;
+      if (result.build)
+        flash(false, [lastSaved, `The build failed, so the feed is unchanged: ${result.build}`]);
+      else {
+        rebuilt = true;
+        flash(true, [lastSaved]);
+      }
+      const fig = document.getElementById(`p-${id}`);
+      const visible = [...document.querySelectorAll("#feed figure:not([hidden])")];
+      const at = visible.indexOf(fig);
+      const to = visible[at + 1] ?? visible[at - 1];
+      fig.hidden = true; // the feed still holds it until the reload on close
+      if (to) to.click();
+      else dialog.close();
+    })
+    .catch(() => {}); // post() has already said what went wrong
+}
+
 /* ---------- form ---------- */
 
 const form = document.createElement("form");
@@ -171,9 +200,38 @@ function buildForm() {
   const button = document.createElement("button");
   button.type = "submit";
   button.textContent = "Apply";
-  form.append(button);
+  const bin = document.createElement("button");
+  bin.type = "button";
+  bin.className = "delete";
+  bin.textContent = "Delete";
+  bin.addEventListener("click", () => {
+    question.textContent = `Are you sure? This deletes photo ${shown} and its sidecar for good.`;
+    confirmBox.showModal();
+  });
+  form.append(button, bin, confirmBox);
   dialog.append(form);
 }
+
+/* ---------- "are you sure?" ---------- */
+
+// Lives in the form, so its clicks and keys don't reach the preview either.
+const confirmBox = document.createElement("dialog");
+confirmBox.className = "edit-confirm";
+const question = document.createElement("p");
+const yes = document.createElement("button");
+yes.type = "button";
+yes.className = "delete";
+yes.textContent = "Delete";
+yes.addEventListener("click", () => {
+  confirmBox.close();
+  remove(shown);
+});
+const no = document.createElement("button");
+no.type = "button";
+no.textContent = "Cancel";
+no.autofocus = true; // so a stray Enter cancels
+no.addEventListener("click", () => confirmBox.close());
+confirmBox.append(question, yes, no);
 
 /* ---------- the Edit pill ---------- */
 

@@ -408,10 +408,11 @@ That's it. Templates, scaffolding, the filter menu and the URL filters all follo
 - **Live checking:** each edit is sent to the local server, which runs the same checker the build uses. An invalid field's box turns red, with the reason under it. The rules are never copied into JavaScript.
 - **Edits stay in memory** until they are applied. Applying happens on the Apply button (or Enter), on moving to the previous or next photo, and on closing the preview. Closing or reloading the tab applies nothing; the browser warns if edits would be lost.
 - **Apply** saves every changed photo that is valid, then rebuilds. One failure does not stop the rest. Applies run one at a time.
+- **Delete** removes the photo's image and sidecar for good, after an "are you sure" box with Delete and Cancel (focus starts on Cancel). Frame numbers below it are not renumbered, and an emptied roll folder stays, so its number is not reused. The banner photo is refused. Then the build runs and the preview moves to the next photo, or the previous one, or closes. Unsaved edits to the deleted photo are dropped.
 - **The banner:** green for about two seconds when everything saved; red, listing photo, field and reason (or why the build failed), until its × is clicked. Neither blocks the page.
 - **The feed refreshes when the preview closes**, not on every step: the page reloads and returns to the photo that was open. It does not reload while an edit is still unsaved, since that would throw the edit away.
 - **Rebuilds never break the page being viewed.** Each build goes into a fresh temp folder, and the `zinnography` link is switched to it in one step.
-- Sidecars are rewritten from the `scaffold` template (section 5.6), so hand-written comments in a sidecar are lost. Only changed sidecars are written, each through a temporary file. Images are never written, and no `git` commands run.
+- Sidecars are rewritten from the `scaffold` template (section 5.6), so hand-written comments in a sidecar are lost. Only changed sidecars are written, each through a temporary file. Images are never written (only deleted, by Delete), and no `git` commands run.
 - The server listens on `127.0.0.1` only, refuses requests addressed to any other host name, and only accepts writes carrying the token it gave to its own page.
 - `serve` does not watch files. A change made outside the page (a new roll from `stage`, a template, a stylesheet) shows after the next apply or a restart.
 

@@ -15,6 +15,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from zinnography.build import PHOTOS, build
+from zinnography.config import load_config
 from zinnography.discover import Found, discover
 from zinnography.fields import load_into, spec_of
 from zinnography.models import PhotoMeta
@@ -113,6 +114,25 @@ def _apply(edits: dict[str, dict[str, object]]) -> dict[str, object]:
     return {"saved": saved, "errors": errors}
 
 
+def _delete(photo: str) -> str:
+    """Remove one photo and its sidecar for good. Returns what failed, or ""."""
+    found = _sidecars().get(photo)  # the paths come from disk, never from the request
+    if not found:
+        return "no such photo"
+    config = load_config(Path("site.toml"))
+    if not isinstance(config, list) and config.banner == photo:
+        return "this is the banner photo; change `banner` in site.toml first"
+    failed: list[str] = []
+    for path in (found.image, found.image.with_suffix(".toml")):
+        try:
+            path.unlink()
+        except OSError as exc:
+            failed.append(f"could not delete {path}: {exc}")
+        else:
+            print(f"deleted {path}")
+    return "; ".join(failed)
+
+
 class _Server(ThreadingHTTPServer):
     """Serves `root`, where the link `zinnography` points at the newest build."""
 
@@ -177,7 +197,7 @@ class _Handler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self) -> None:
-        # Only our own page knows the token, so no other website can write sidecars.
+        # Only our own page knows the token, so no other website can write or delete.
         if not self._local() or self.headers.get("X-Token") != self.server.token:
             self.send_error(HTTPStatus.FORBIDDEN)
             return
@@ -191,6 +211,10 @@ class _Handler(SimpleHTTPRequestHandler):
                 with self.server.lock:
                     result = _apply(body)
                     result["build"] = self.server.rebuild() if result["saved"] else ""
+            case "/edit/delete":
+                with self.server.lock:
+                    error = _delete(str(body))
+                    result = {"error": error, "build": "" if error else self.server.rebuild()}
             case _:
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
