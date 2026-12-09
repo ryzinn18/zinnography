@@ -1,0 +1,20 @@
+# Short description for screen readers.
+alt = ""
+# Shown only in the preview pop-up.
+caption = ""
+# 1 = small, 10 = big.
+weight = 9
+# Favorites are the default view.
+favorite = true
+# Year the photo was taken.
+year = 2026
+# Country.
+country = "Indonesia"
+# City or town.
+city = "Banyaks"
+# Specific place, e.g. a beach or park.
+location = ""
+# Film stock / roll type, e.g. 'Kodak Portra 400'.
+film = "Canon Gold"
+# Film ISO.
+iso = 100
